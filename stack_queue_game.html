@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f4">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Stacks &amp; Queues · Algorithms</title>
+<style>
+:root { color-scheme: light; --paper:#f7f8f4; --ink:#17211e; --muted:#58645f; --line:#cbd3cd; --green:#176b52; --coral:#bf4935; font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; color:var(--ink); background-color:var(--paper); background-image:linear-gradient(#17211e07 1px,transparent 1px),linear-gradient(90deg,#17211e07 1px,transparent 1px); background-size:28px 28px; line-height:1.5; }
+main { width:min(1100px,calc(100% - 32px)); margin:24px auto; }
+header { border-bottom:1px solid var(--line); padding-bottom:18px; }
+a { color:var(--green); }
+h1 { font:700 44px/1.1 Georgia,serif; margin:10px 0; }
+h2 { font:700 25px/1.2 Georgia,serif; margin:0 0 12px; }
+p { margin:8px 0 16px; }
+button,input,select { font:inherit; min-height:42px; border:1px solid var(--line); border-radius:6px; padding:8px 12px; background:white; color:var(--ink); }
+button { cursor:pointer; font-weight:700; }
+button:hover { border-color:var(--green); background:#d9eee5; }
+button[aria-pressed="true"],button.primary { background:var(--green); color:white; border-color:var(--green); }
+:focus-visible { outline:3px solid #d49a25; outline-offset:3px; }
+.modes,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0; }
+.workbench { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+.panel { min-width:0; border-top:2px solid var(--ink); padding-top:14px; }
+.stage { height:330px; overflow:auto; padding:20px; border:2px solid var(--line); border-radius:10px; background:#ffffffcf; }
+.elements { display:flex; gap:8px; width:max-content; min-width:100%; align-items:center; }
+.elements.stack { flex-direction:column; width:100%; }
+.cell { flex-shrink:0; min-width:80px; border:2px solid var(--green); border-radius:6px; background:#d9eee5; padding:9px; text-align:center; font:bold 24px Georgia,serif; }
+.stack .cell { width:150px; }
+.cell small { display:block; font:700 11px/1.5 "Segoe UI",sans-serif; }
+.cell.recent { background:#fff0c4; border-color:#876015; animation:arrive .18s ease-out; }
+.direction { color:var(--green); font-weight:700; margin-bottom:12px; }
+.status { min-height:75px; border-left:4px solid #d49a25; padding:10px 12px; background:white; }
+.note { color:var(--muted); font-size:14px; }
+input[type="number"] { width:105px; }
+pre { overflow:auto; border:1px solid var(--line); background:white; padding:14px; font:13px/1.65 Consolas,monospace; }
+#java-code { max-height:420px; }
+#prediction { margin-top:28px; }
+#exercise-select { max-width:100%; width:100%; }
+#feedback { min-height:60px; }
+.correct { color:var(--green); }
+.incorrect { color:var(--coral); }
+[hidden] { display:none !important; }
+@keyframes arrive { from { transform:translateY(-6px); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+@media(max-width:700px) { .workbench { grid-template-columns:1fr; } h1 { font-size:34px; } }
+@media(prefers-reduced-motion:reduce) { * { animation:none !important; } }
+</style>
+</head>
+<body>
+<main>
+<header><a href="index.html">← Algorithms</a><h1>Stacks &amp; Queues</h1><p>Same inserted values. Different rules for which value leaves first.</p></header>
+<nav class="modes" aria-label="Choose data structure"><button id="stack-mode" aria-pressed="true">Stack (LIFO)</button><button id="queue-mode" aria-pressed="false">Queue (FIFO)</button></nav>
+<p id="rule"></p>
+<div class="workbench">
+<section class="panel" aria-labelledby="structure-title">
+<h2 id="structure-title">Experiment · Stack</h2>
+<p class="note">Each mode keeps its own state. Insert 10, 20, 30 in both, then remove once to compare. Reset empties the selected mode.</p>
+<div class="stage" tabindex="0" role="region" aria-label="Scrollable structure"><div id="direction" class="direction"></div><div id="elements" class="elements stack" role="list" aria-label="Values in removal order"></div></div>
+<p id="size" class="note"></p>
+<form id="insert-form" class="controls"><label for="value">Value</label><input id="value" type="number" min="-999" max="999" step="1" value="10" required><button id="insert" class="primary" type="submit">Push</button></form>
+<div class="controls"><button id="remove">Pop</button><button id="peek">Peek</button><button id="reset">Reset</button></div>
+<p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<section class="panel" aria-labelledby="java-title"><h2 id="java-title">Your actions in Java</h2><p class="note">All operations since reset, in execution order. Comments show return values. The panel scrolls as history grows.</p><pre id="java-code" tabindex="0" aria-label="Java operation history"></pre>
+<p class="note">Use <code>ArrayDeque</code> instead of the legacy <code>Stack</code> class for ordinary stack usage. Add/remove operations are amortized O(1); <code>peek()</code> is O(1). Resizing occasionally takes longer.</p>
+<p class="note">Stacks and queues describe access rules. Arrays or linked lists can implement either; this Java example uses an array-backed deque. Numbers in boxes are <strong>values</strong>, not indices.</p></section>
+</div>
+<section id="prediction" class="panel" aria-labelledby="prediction-title"><h2 id="prediction-title">Predict before running</h2><p>These independent exercises start empty. They do not change your experiment. Choose an answer, then check your reasoning.</p>
+<label for="exercise-select">Exercise · introductory to challenging</label><select id="exercise-select"></select>
+<pre id="exercise-code"></pre><p id="question"></p>
+<form id="answer-form"><label for="answer">Your prediction</label> <select id="answer" required></select> <button class="primary">Check answer</button></form>
+<p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<noscript><p>Enable JavaScript to experiment and answer predictions. Stack: last in, first out. Queue: first in, first out.</p></noscript>
+</main>
+<script>
+// <model>
+class Structure {
+  constructor(mode) { this.mode = mode; this.values = []; this.history = []; }
+  run(action, value) {
+    const name = this.mode;
+    const method = action === 'add' ? (name === 'stack' ? 'push' : 'offer') : action === 'remove' ? (name === 'stack' ? 'pop' : 'poll') : 'peek';
+    let result, explanation;
+    if (action === 'add') {
+      this.values.push(value);
+      result = name === 'queue' ? 'true' : 'void';
+      explanation = `Added ${value} to the ${name === 'stack' ? 'top of the stack' : 'back of the queue'}.`;
+    } else {
+      const index = name === 'stack' ? this.values.length - 1 : 0;
+      result = this.values.length ? this.values[index] : name === 'stack' && action === 'remove' ? 'NoSuchElementException' : 'null';
+      explanation = this.values.length ? action === 'peek' ? `Inspected ${result}; nothing was removed.` : `Removed ${result}, the ${name === 'stack' ? 'most recently inserted' : 'oldest'} element.` : `Empty ${name}: ${result === 'NoSuchElementException' ? 'pop() throws NoSuchElementException' : `${method}() returns null`}. Nothing changed.`;
+      if (action === 'remove' && this.values.length) this.values.splice(index, 1);
+    }
+    const call = `${name}.${method}(${action === 'add' ? value : ''})`;
+    this.history.push(result === 'NoSuchElementException'
+      ? `try { ${call}; } catch (java.util.NoSuchElementException e) { /* empty stack */ } // throws NoSuchElementException; caught so we can continue`
+      : `${call}; // ${result === 'void' ? 'no return value' : 'returns ' + result}`);
+    return { explanation: `${call} — ${explanation}`, result };
+  }
+  order() { return this.mode === 'stack' ? [...this.values].reverse() : [...this.values]; }
+}
+const EXERCISES = [
+  { title:'Stack · next removed', mode:'stack', ops:[['add',10],['add',20],['add',30]], question:'What will stack.pop() return next?', choices:['10','20','30'], answer:'30', why:'LIFO removes the newest value: 30, at the top.' },
+  { title:'Queue · next removed', mode:'queue', ops:[['add',10],['add',20],['add',30]], question:'What will queue.poll() return next?', choices:['10','20','30'], answer:'10', why:'FIFO removes the oldest value: 10, at the front. The same insertions in a stack would return 30.' },
+  { title:'Stack · peek leaves values in place', mode:'stack', ops:[['add',10],['add',20],['peek']], question:'After peek(), what will stack.pop() return?', choices:['10','20','null'], answer:'20', why:'peek() returns 20 without removing it. The next pop() still returns 20.' },
+  { title:'Queue · peek leaves values in place', mode:'queue', ops:[['add',10],['add',20],['peek']], question:'After peek(), what will queue.poll() return?', choices:['10','20','null'], answer:'10', why:'peek() inspects the front without removing it, so poll() still returns 10.' },
+  { title:'Stack · interleaved operations', mode:'stack', ops:[['add',10],['add',20],['add',30],['remove'],['add',40]], question:'What will stack.pop() return next?', choices:['10','30','40'], answer:'40', why:'The first pop() removed 30. Then push(40) placed 40 on top of 20 and 10.' },
+  { title:'Queue · remaining values', mode:'queue', ops:[['add',10],['add',20],['remove'],['add',30],['peek']], question:'What remains, from FRONT to BACK? Do not perform another removal.', choices:['20, 30','30, 20','30'], answer:'20, 30', why:'poll() removed 10. offer(30) added at the back. peek() leaves both 20 and 30 in place.' },
+  { title:'Stack · remaining values', mode:'stack', ops:[['add',10],['add',20],['remove'],['add',30],['add',40],['remove']], question:'What remains, from TOP to BOTTOM? Do not perform another removal.', choices:['10, 30','30, 10','20, 30'], answer:'30, 10', why:'The pops removed 20 and then 40. The top is 30; the bottom is 10.' },
+  { title:'Queue · empty removal', mode:'queue', ops:[['add',10],['remove']], question:'What will queue.poll() return next?', choices:['10','null','NoSuchElementException'], answer:'null', why:'The queue is empty. ArrayDeque.poll() returns null rather than throwing.' },
+  { title:'Stack · empty inspection', mode:'stack', ops:[['add',10],['remove']], question:'What will stack.peek() return next?', choices:['10','null','NoSuchElementException'], answer:'null', why:'peek() returns null on an empty ArrayDeque. No element is removed.' },
+  { title:'Stack · empty removal', mode:'stack', ops:[['add',10],['remove']], question:'What happens with the next stack.pop()?', choices:['0','null','NoSuchElementException'], answer:'NoSuchElementException', why:'ArrayDeque.pop() throws NoSuchElementException when empty. This differs from queue.poll(), which returns null.' }
+];
+// </model>
+const $ = id => document.getElementById(id);
+const states = { stack:new Structure('stack'), queue:new Structure('queue') };
+let mode = 'stack';
+function render(highlight = false) {
+  const state = states[mode], stack = mode === 'stack';
+  $('stack-mode').setAttribute('aria-pressed', String(stack));
+  $('queue-mode').setAttribute('aria-pressed', String(!stack));
+  $('structure-title').textContent = `Experiment · ${stack ? 'Stack' : 'Queue'}`;
+  $('rule').textContent = stack ? 'LIFO — Last In, First Out. Like plates: add, remove, and inspect at the top.' : 'FIFO — First In, First Out. Like a waiting line: join at the back, leave from the front.';
+  $('insert').textContent = stack ? 'Push' : 'Offer';
+  $('remove').textContent = stack ? 'Pop' : 'Poll';
+  $('direction').textContent = stack ? '↓ push to TOP · ↑ pop from TOP · peek at TOP' : '← poll from FRONT · peek at FRONT | offer at BACK ←';
+  $('elements').className = `elements ${stack ? 'stack' : ''}`;
+  $('elements').replaceChildren();
+  const ordered = state.order();
+  ordered.forEach((value, index) => {
+    const cell = document.createElement('div');
+    cell.className = `cell${highlight && index === (stack ? 0 : ordered.length - 1) ? ' recent' : ''}`;
+    cell.setAttribute('role','listitem');
+    const label = stack ? index === 0 ? 'TOP' : '' : [index === 0 ? 'FRONT' : '', index === ordered.length - 1 ? 'BACK' : ''].filter(Boolean).join(' / ');
+    cell.textContent = value;
+    const small = document.createElement('small'); small.textContent = label; cell.append(small);
+    $('elements').append(cell);
+  });
+  if (!ordered.length) { const empty = document.createElement('p'); empty.textContent = 'Empty — add your first value.'; $('elements').append(empty); }
+  $('size').textContent = `${ordered.length} element${ordered.length === 1 ? '' : 's'} · ${stack ? 'TOP → BOTTOM' : 'FRONT → BACK'}${ordered.length ? ': ' + ordered.join(', ') : ''}`;
+  const declaration = stack ? 'Deque<Integer> stack = new ArrayDeque<>();' : 'Queue<Integer> queue = new ArrayDeque<>();';
+  $('java-code').textContent = `import java.util.ArrayDeque;\nimport java.util.${stack ? 'Deque' : 'Queue'};\n\n${declaration}\n${state.history.join('\n')}`;
+  $('java-code').scrollTop = $('java-code').scrollHeight;
+}
+function operate(action, value) {
+  $('status').textContent = states[mode].run(action,value).explanation;
+  render(action === 'add');
+}
+for (const next of ['stack','queue']) $(next + '-mode').addEventListener('click', () => {
+  mode = next; render(); $('status').textContent = `Showing your ${mode}. Its saved state and Java history are restored.`;
+});
+$('insert-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!$('insert-form').reportValidity()) return;
+  operate('add',Number($('value').value));
+});
+$('remove').addEventListener('click', () => operate('remove'));
+$('peek').addEventListener('click', () => operate('peek'));
+$('reset').addEventListener('click', () => {
+  states[mode] = new Structure(mode); render(); $('status').textContent = `Reset: the ${mode} is empty and its Java history has been cleared.`;
+});
+EXERCISES.forEach((exercise,index) => $('exercise-select').add(new Option(`${index + 1}. ${exercise.title}`,index)));
+function showExercise() {
+  const exercise = EXERCISES[Number($('exercise-select').value)], example = new Structure(exercise.mode);
+  exercise.ops.forEach(([action,value]) => example.run(action,value));
+  $('exercise-code').textContent = `${exercise.mode === 'stack' ? 'Deque' : 'Queue'}<Integer> ${exercise.mode} = new ArrayDeque<>();\n` + example.history.map(line => line.split(' //')[0]).join('\n');
+  $('question').textContent = exercise.question;
+  $('answer').replaceChildren(new Option('Choose an answer…',''));
+  exercise.choices.forEach(choice => $('answer').add(new Option(choice,choice)));
+  $('feedback').textContent = ''; $('feedback').className = '';
+}
+$('exercise-select').addEventListener('change',showExercise);
+$('answer-form').addEventListener('submit',event => {
+  event.preventDefault();
+  if (!$('answer-form').reportValidity()) return;
+  const exercise = EXERCISES[Number($('exercise-select').value)], correct = $('answer').value === exercise.answer;
+  $('feedback').className = correct ? 'correct' : 'incorrect';
+  $('feedback').textContent = `${correct ? 'Correct!' : 'Not quite.'} ${exercise.why}`;
+});
+render(); showExercise(); $('status').textContent = 'Start empty: push a value onto the stack, or switch to the queue.';
+</script>
+</body>
+</html>
