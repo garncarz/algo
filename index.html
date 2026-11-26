@@ -127,6 +127,14 @@
       vertical-align: middle;
     }
 
+    h2 a + a::before {
+      content: "·";
+      display: inline-block;
+      margin-right: .4em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
     .tasks {
       margin: 0;
       color: var(--muted);
@@ -246,7 +254,7 @@
     </section>
 
     <section class="exercise" aria-labelledby="linked-list-title">
-      <h2 id="linked-list-title">Linked Lists <a href="linked_list_game.html">game</a></h2>
+      <h2 id="linked-list-title">Linked Lists <a href="linked_list_game.html">game</a><a href="linked_list_pointers.html">pointers</a></h2>
       <p class="tasks">
         <a href="https://leetcode.com/problems/reverse-linked-list/" target="_blank" rel="noopener noreferrer">#206 Reverse Linked List</a>
         <a href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank" rel="noopener noreferrer">#21 Merge Two Sorted Lists</a>

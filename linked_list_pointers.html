@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>Linked List Pointer Playground · Algorithms</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f8f4;
+      --white: #fff;
+      --ink: #17211e;
+      --muted: #58645f;
+      --line: #cbd3cd;
+      --green: #176b52;
+      --green-soft: #d9eee5;
+      --coral: #bf4935;
+      --coral-soft: #f8dfd8;
+      --gold: #d49a25;
+      --gold-soft: #fff0c4;
+      --blue: #356f9b;
+      --blue-soft: #e0edf5;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      background-image: linear-gradient(rgba(23,33,30,.027) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,30,.027) 1px, transparent 1px);
+      background-size: 28px 28px;
+      line-height: 1.5;
+    }
+
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    a { color: var(--green); }
+    a:hover { color: var(--coral); }
+
+    .page { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 18px; }
+    .page-header { padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .eyebrow { margin: 0; color: var(--green); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+    .eyebrow a { color: inherit; text-decoration: none; }
+    .eyebrow a:hover, .eyebrow a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    h1 { margin: 5px 0 0; font: 700 clamp(38px, 5vw, 54px)/1.04 Georgia, "Times New Roman", serif; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+    h2 { margin: 0; font: 700 27px/1.15 Georgia, "Times New Roman", serif; }
+    h3 { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: .04em; }
+    .demo { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: rgba(255,255,255,.92); box-shadow: 0 4px 0 rgba(23,33,30,.06); }
+    .demo-heading { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+    .demo-heading p { max-width: 620px; margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .controls label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    select, .controls button {
+      min-height: 40px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: var(--ink);
+      background: var(--white);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    select { max-width: 235px; border-color: var(--line); }
+    .controls button:hover:not(:disabled) { background: var(--gold-soft); }
+    .controls button.primary { border-color: var(--green); color: var(--white); background: var(--green); }
+    .controls button.primary:hover:not(:disabled) { background: #105640; }
+    .status { min-height: 42px; display: flex; align-items: center; gap: 9px; margin: 0 0 10px; border-left: 4px solid var(--gold); border-radius: 0 8px 8px 0; padding: 7px 11px; background: var(--gold-soft); font-size: 14px; font-weight: 700; }
+    .status::before { content: ""; width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
+    .status.success { border-color: var(--green); }
+    .status.success::before { background: var(--green); }
+    .status.warning { border-color: var(--coral); }
+    .status.warning::before { background: var(--coral); }
+    .workbench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .panel { min-width: 0; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .diagram-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; background: #fff; scrollbar-color: #9daaa2 var(--paper); }
+    .diagram-scroll svg { display: block; max-width: none; }
+    .diagram-scroll:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .references { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0 0; }
+    .references > div { min-width: 0; display: flex; gap: 5px; align-items: baseline; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; background: var(--white); }
+    .references dt { flex: 0 0 auto; font: 800 12px ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .references dd { min-width: 0; overflow-wrap: anywhere; margin: 0; color: var(--muted); font: 600 11px/1.35 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .slow-text { color: var(--green); }
+    .fast-text, .curr-text { color: var(--coral); }
+    .prev-text { color: var(--green); }
+    .next-text { color: var(--blue); }
+    .head-text { color: #80600d; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 8px; color: var(--muted); font-size: 11px; font-weight: 750; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
+    .swatch.slow { color: var(--green); background: var(--green-soft); }
+    .swatch.fast, .swatch.curr { color: var(--coral); background: var(--coral-soft); }
+    .swatch.prev { color: var(--green); background: var(--green-soft); }
+    .swatch.next { color: var(--blue); background: var(--blue-soft); }
+    .swatch.head { color: #80600d; background: var(--gold-soft); }
+    .explanation { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .explanation strong { color: var(--ink); }
+    .reversal-references { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .step-count { color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .explanation { margin: 8px 0 0; border-left: 3px solid var(--blue); border-radius: 0 7px 7px 0; padding: 7px 9px; color: var(--ink); background: var(--blue-soft); font-size: 13px; line-height: 1.45; }
+    .explanation strong { color: var(--ink); }
+    .takeaway { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .takeaway strong { color: var(--ink); }
+    @media (max-width: 820px) {
+      .demo-heading { flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .page { width: min(100% - 28px, 1280px); padding-top: 17px; }
+      h2 { font-size: 24px; }
+      .subtitle { font-size: 14px; }
+      .demo { margin-top: 14px; padding: 13px; }
+      .controls { width: 100%; }
+      .controls label { flex: 1 1 100%; }
+      select { flex: 1; max-width: none; }
+      .controls button { flex: 1 1 auto; }
+      .references { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <p class="eyebrow"><a href="index.html">ALGORITHMS</a> / LINKED LISTS</p>
+      <h1>Pointer Playground</h1>
+      <p class="subtitle">Two small games to practice pointers: an arrow to a node, not a copy. Press a button and watch the pointers and links change.</p>
+    </header>
+
+    <section class="demo" aria-labelledby="two-pointer-title">
+      <div class="demo-heading">
+        <div>
+          <h2 id="two-pointer-title">Game 1: Tortoise &amp; hare</h2>
+          <p><strong class="slow-text">Slow</strong> takes one hop. <strong class="fast-text">Fast</strong> takes two. Can they find the middle—or catch each other?</p>
+        </div>
+        <div class="controls" aria-label="Tortoise and hare game controls">
+          <label for="two-scenario">Choose a scenario
+            <select id="two-scenario">
+              <optgroup label="Find the middle">
+                <option value="odd-middle" selected>Odd number of nodes</option>
+                <option value="even-middle">Even number of nodes</option>
+              </optgroup>
+              <optgroup label="Find a cycle">
+                <option value="no-cycle">No cycle</option>
+                <option value="cycle">There is a cycle</option>
+              </optgroup>
+              <optgroup label="Edge cases">
+                <option value="single-middle">One node</option>
+                <option value="empty-middle">Empty list</option>
+              </optgroup>
+            </select>
+          </label>
+          <button id="two-step" class="primary" type="button">Step</button>
+          <button id="two-play" type="button" aria-pressed="false">Auto play</button>
+          <button id="two-reset" type="button">Start over</button>
+        </div>
+      </div>
+      <p id="two-status" class="status" role="status" aria-live="polite"></p>
+      <div class="workbench">
+        <section class="panel" aria-labelledby="two-diagram-title">
+          <div class="panel-heading">
+            <h3 id="two-diagram-title">The list</h3>
+            <span id="two-iteration" class="step-count">Step 0</span>
+          </div>
+          <div id="two-diagram" class="diagram-scroll" tabindex="0" aria-label="Scrollable linked list diagram"></div>
+          <dl id="two-references" class="references"></dl>
+          <p id="two-result" class="explanation"></p>
+          <div class="legend" aria-label="Pointer color key">
+            <span><i class="swatch slow"></i>slow</span>
+            <span><i class="swatch fast"></i>fast</span>
+          </div>
+          <p class="takeaway">Moving a pointer does not change the links. <code>null</code> means there is no next node.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="demo" aria-labelledby="reverse-title">
+      <div class="demo-heading">
+        <div>
+          <h2 id="reverse-title">Game 2: Turn the arrows around</h2>
+          <p>Use <strong class="prev-text">prev</strong>, <strong class="curr-text">curr</strong> and <strong class="next-text">next</strong> to reverse the list, one small move at a time.</p>
+        </div>
+        <div class="controls" aria-label="List reversal game controls">
+          <button id="reverse-step" class="primary" type="button">Step</button>
+          <button id="reverse-play" type="button" aria-pressed="false">Auto play</button>
+          <button id="reverse-reset" type="button">Start over</button>
+        </div>
+      </div>
+      <p id="reverse-status" class="status" role="status" aria-live="polite"></p>
+      <div class="workbench">
+        <section class="panel reversal-visual" aria-labelledby="reverse-diagram-title">
+          <div class="panel-heading">
+            <h3 id="reverse-diagram-title">The list</h3>
+            <span id="reverse-step-count" class="step-count">Move 1 of 14</span>
+          </div>
+          <div id="reverse-diagram" class="diagram-scroll" tabindex="0" aria-label="Scrollable linked list reversal diagram"></div>
+          <dl id="reverse-references" class="references reversal-references"></dl>
+          <div class="legend" aria-label="Pointer color key">
+            <span><i class="swatch prev"></i>prev</span>
+            <span><i class="swatch curr"></i>curr</span>
+            <span><i class="swatch next"></i>next</span>
+            <span><i class="swatch head"></i>head</span>
+          </div>
+          <p id="reverse-operation" class="explanation"></p>
+          <p class="takeaway"><strong>Tip:</strong> Save <code>next</code> before turning the arrow, or you lose the rest of the list. At the end, <code>prev</code> is the new head.</p>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const TWO_CASES = {
+      "empty-middle": { mode: "middle", values: [] },
+      "single-middle": { mode: "middle", values: [42] },
+      "odd-middle": { mode: "middle", values: [10, 20, 30, 40, 50] },
+      "even-middle": { mode: "middle", values: [10, 20, 30, 40] },
+      "no-cycle": { mode: "cycle", values: [7, 14, 21, 28, 35] },
+      cycle: { mode: "cycle", values: [7, 14, 21, 28, 35], cycleAt: 2 }
+    };
+    const PALETTE = {
+      slow: { color: "#176b52", fill: "#d9eee5" },
+      fast: { color: "#bf4935", fill: "#f8dfd8" },
+      prev: { color: "#176b52", fill: "#d9eee5" },
+      curr: { color: "#bf4935", fill: "#f8dfd8" },
+      next: { color: "#356f9b", fill: "#e0edf5" },
+      head: { color: "#80600d", fill: "#fff0c4" }
+    };
+    const twoUi = {
+      scenario: document.querySelector("#two-scenario"),
+      step: document.querySelector("#two-step"),
+      play: document.querySelector("#two-play"),
+      reset: document.querySelector("#two-reset"),
+      status: document.querySelector("#two-status"),
+      iteration: document.querySelector("#two-iteration"),
+      diagram: document.querySelector("#two-diagram"),
+      references: document.querySelector("#two-references"),
+      result: document.querySelector("#two-result")
+    };
+    const reverseUi = {
+      step: document.querySelector("#reverse-step"),
+      play: document.querySelector("#reverse-play"),
+      reset: document.querySelector("#reverse-reset"),
+      status: document.querySelector("#reverse-status"),
+      stepCount: document.querySelector("#reverse-step-count"),
+      diagram: document.querySelector("#reverse-diagram"),
+      references: document.querySelector("#reverse-references"),
+      operation: document.querySelector("#reverse-operation")
+    };
+    let twoState;
+    let twoTimer = null;
+    let reverseState;
+    let reverseTimer = null;
+
+    function svgElement(tag, attributes = {}, text = "") {
+      const element = document.createElementNS(SVG_NS, tag);
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function makeArrowMarker(svg, id, color) {
+      const defs = svgElement("defs");
+      const marker = svgElement("marker", { id, markerWidth: 8, markerHeight: 8, refX: 7, refY: 4, orient: "auto" });
+      marker.append(svgElement("path", { d: "M0,0 L8,4 L0,8 Z", fill: color }));
+      defs.append(marker);
+      svg.append(defs);
+    }
+
+    function makeDiagramSvg(width, height, label, markerId, arrowColor = "#356f9b") {
+      const svg = svgElement("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": label });
+      makeArrowMarker(svg, markerId, arrowColor);
+      return svg;
+    }
+
+    function nextIndex(state, index) {
+      if (index === null) return null;
+      if (state.cycleAt !== null && index === state.values.length - 1) return state.cycleAt;
+      return index + 1 < state.values.length ? index + 1 : null;
+    }
+
+    function nodeDescription(state, index) {
+      return index === null ? "null" : `node ${index + 1} (value ${state.values[index]})`;
+    }
+
+    function setTwoStatus(message, kind = "") {
+      twoUi.status.textContent = message;
+      twoUi.status.className = `status${kind ? ` ${kind}` : ""}`;
+    }
+
+    function setTwoDone(message, result, kind = "success") {
+      twoState.done = true;
+      twoState.result = result;
+      setTwoStatus(message, kind);
+    }
+
+    function inspectTwoTermination() {
+      if (twoState.mode === "middle") {
+        if (twoState.fast === null || nextIndex(twoState, twoState.fast) === null) {
+          const middle = twoState.slow;
+          if (middle === null) {
+            setTwoDone("Empty list! There is no middle node because head = null.", "No middle node: head is null.");
+          } else {
+            const half = twoState.fast === null ? "even" : "odd";
+            setTwoDone(`fast${half === "even" ? "" : ".next"} is null. slow is on the middle node!`, `Middle found: ${nodeDescription(twoState, middle)}.`);
+          }
+          return true;
+        }
+        return false;
+      }
+      if (twoState.fast === null || nextIndex(twoState, twoState.fast) === null) {
+        setTwoDone("Fast reached null. No cycle! (null means there is no next node.)", "No cycle: fast reached null.", "warning");
+        return true;
+      }
+      return false;
+    }
+
+    function restartTwo() {
+      stopTwoPlay();
+      const example = TWO_CASES[twoUi.scenario.value];
+      twoState = {
+        mode: example.mode,
+        values: [...example.values],
+        cycleAt: example.cycleAt ?? null,
+        slow: example.values.length ? 0 : null,
+        fast: example.values.length ? 0 : null,
+        iterations: 0,
+        done: false,
+        result: ""
+      };
+      twoUi.result.textContent = "";
+      if (twoState.mode === "middle" && twoState.values.length === 0) {
+        setTwoDone("Empty list! There is no middle node because head = null.", "No middle node: head is null.");
+      } else if (twoState.mode === "middle" && twoState.values.length === 1) {
+        setTwoDone("One node! slow is already in the middle; fast.next = null.", `Middle found: ${nodeDescription(twoState, 0)}.`);
+      } else {
+        setTwoStatus(twoState.mode === "middle"
+          ? "Ready! Both pointers start at the first node. Press Step."
+          : `Ready! Both pointers start at the first node. ${twoState.cycleAt === null ? "See if fast reaches null." : "See if the pointers catch each other."}`);
+        inspectTwoTermination();
+      }
+      renderTwo();
+    }
+
+    function stepTwo(automatic = false) {
+      if (twoState.done) return;
+      if (!automatic) stopTwoPlay();
+      if (inspectTwoTermination()) {
+        renderTwo();
+        return;
+      }
+      twoState.slow = nextIndex(twoState, twoState.slow);
+      twoState.fast = nextIndex(twoState, nextIndex(twoState, twoState.fast));
+      twoState.iterations += 1;
+      if (twoState.mode === "cycle" && twoState.slow === twoState.fast) {
+        setTwoDone(`They caught each other! slow and fast both point to ${nodeDescription(twoState, twoState.slow)}.`, `Cycle found after ${twoState.iterations} steps.`);
+      } else if (twoState.mode === "middle") {
+        inspectTwoTermination();
+      } else {
+        inspectTwoTermination();
+        if (!twoState.done) setTwoStatus(`Step ${twoState.iterations}: slow hopped once; fast hopped twice.`);
+      }
+      renderTwo();
+    }
+
+    function stopTwoPlay() {
+      if (twoTimer !== null) window.clearInterval(twoTimer);
+      twoTimer = null;
+      twoUi.play.textContent = "Auto play";
+      twoUi.play.setAttribute("aria-pressed", "false");
+    }
+
+    function toggleTwoPlay() {
+      if (twoTimer !== null) {
+        stopTwoPlay();
+        return;
+      }
+      if (twoState.done) return;
+      twoUi.play.textContent = "Pause";
+      twoUi.play.setAttribute("aria-pressed", "true");
+      twoTimer = window.setInterval(() => {
+        if (twoState.done) {
+          stopTwoPlay();
+          renderTwo();
+        } else {
+          stepTwo(true);
+          if (twoState.done) stopTwoPlay();
+        }
+      }, 850);
+    }
+
+    function appendPointerTag(svg, x, y, name) {
+      const style = PALETTE[name];
+      const width = name.length * 7 + 14;
+      const group = svgElement("g", { "aria-hidden": "true" });
+      group.append(svgElement("rect", { x: x - width / 2, y, width, height: 22, rx: 5, fill: style.fill, stroke: style.color, "stroke-width": 1.5 }));
+      group.append(svgElement("text", { x, y: y + 15, fill: style.color, "font-size": 11, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, name));
+      svg.append(group);
+    }
+
+    function renderTwoDiagram() {
+      const state = twoState;
+      if (state.values.length === 0) {
+        const svg = makeDiagramSvg(360, 170, "Empty linked list; head, slow, and fast are null.", "two-arrow");
+        svg.append(svgElement("text", { x: 180, y: 77, fill: "#58645f", "font-size": 16, "font-family": "Georgia, serif", "font-weight": 700, "text-anchor": "middle" }, "empty list"));
+        svg.append(svgElement("text", { x: 180, y: 107, fill: "#58645f", "font-size": 13, "font-family": "ui-monospace, monospace", "text-anchor": "middle" }, "head = slow = fast = null"));
+        twoUi.diagram.replaceChildren(svg);
+        return;
+      }
+      const centers = state.values.map((_, index) => 100 + index * 130);
+      const width = centers.at(-1) + 115;
+      const height = state.cycleAt === null ? 178 : 235;
+      const svg = makeDiagramSvg(width, height, `${state.values.length}-node linked list. ${state.slow === null ? "slow is null." : `slow points to node ${state.slow + 1}.`} ${state.fast === null ? "fast is null." : `fast points to node ${state.fast + 1}.`}`, "two-arrow");
+      const arrowColor = "#356f9b";
+      for (let index = 0; index < state.values.length; index += 1) {
+        const x = centers[index];
+        const target = nextIndex(state, index);
+        if (target !== null && target === index + 1) {
+          svg.append(svgElement("path", { d: `M ${x + 42} 108 L ${centers[target] - 42} 108`, fill: "none", stroke: arrowColor, "stroke-width": 2.5, "marker-end": "url(#two-arrow)" }));
+        } else if (target !== null) {
+          const targetX = centers[target];
+          svg.append(svgElement("path", { d: `M ${x} 132 C ${x + 18} 199, ${targetX - 18} 199, ${targetX} 132`, fill: "none", stroke: arrowColor, "stroke-width": 2.5, "marker-end": "url(#two-arrow)" }));
+          svg.append(svgElement("text", { x: (x + targetX) / 2, y: 221, fill: arrowColor, "font-size": 11, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, "cycle"));
+        } else {
+          svg.append(svgElement("path", { d: `M ${x + 42} 108 L ${x + 75} 108`, fill: "none", stroke: arrowColor, "stroke-width": 2.5, "marker-end": "url(#two-arrow)" }));
+          svg.append(svgElement("text", { x: x + 84, y: 113, fill: arrowColor, "font-size": 12, "font-family": "ui-monospace, monospace", "font-weight": 800 }, "null"));
+        }
+      }
+      svg.append(svgElement("text", { x: 8, y: 113, fill: "#17211e", "font-size": 11, "font-family": "ui-monospace, monospace", "font-weight": 800 }, "head"));
+      svg.append(svgElement("path", { d: "M 42 108 L 57 108", fill: "none", stroke: "#17211e", "stroke-width": 2, "marker-end": "url(#two-arrow)" }));
+      state.values.forEach((value, index) => {
+        const x = centers[index];
+        const tagRows = [];
+        if (state.slow === index) tagRows.push("slow");
+        if (state.fast === index) tagRows.push("fast");
+        tagRows.forEach((name, row) => appendPointerTag(svg, x, 12 + row * 28, name));
+        svg.append(svgElement("rect", { x: x - 38, y: 82, width: 76, height: 52, rx: 8, fill: "#fff", stroke: "#82928a", "stroke-width": 2 }));
+        svg.append(svgElement("text", { x, y: 101, fill: "#58645f", "font-size": 9, "font-family": "ui-monospace, monospace", "text-anchor": "middle" }, `node ${index + 1}`));
+        svg.append(svgElement("text", { x, y: 123, fill: "#17211e", "font-size": 18, "font-family": "Georgia, serif", "font-weight": 700, "text-anchor": "middle" }, String(value)));
+      });
+      twoUi.diagram.replaceChildren(svg);
+    }
+
+    function renderTwoReferences() {
+      const refs = [
+        ["slow", nodeDescription(twoState, twoState.slow), "slow-text"],
+        ["fast", nodeDescription(twoState, twoState.fast), "fast-text"]
+      ];
+      twoUi.references.replaceChildren(...refs.flatMap(([name, value, className]) => {
+        const term = document.createElement("dt");
+        term.className = className;
+        term.textContent = `${name} =`;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        const container = document.createElement("div");
+        container.append(term, description);
+        return [container];
+      }));
+    }
+
+    function renderTwo() {
+      twoUi.iteration.textContent = `Step ${twoState.iterations}`;
+      twoUi.step.disabled = twoState.done;
+      if (twoState.result) twoUi.result.textContent = twoState.result;
+      renderTwoDiagram();
+      renderTwoReferences();
+    }
+
+    const REVERSE_VALUES = [10, 20, 30, 40];
+    const REVERSE_OPERATIONS = [
+      "Save curr.next in next.",
+      "Turn curr.next backward to prev.",
+      "Move prev and curr forward one node."
+    ];
+
+    function setReverseStatus(message, kind = "") {
+      reverseUi.status.textContent = message;
+      reverseUi.status.className = `status${kind ? ` ${kind}` : ""}`;
+    }
+
+    function restartReverse() {
+      stopReversePlay();
+      reverseState = {
+        values: [...REVERSE_VALUES],
+        links: REVERSE_VALUES.map((_, index) => index + 1 < REVERSE_VALUES.length ? index + 1 : null),
+        prev: null,
+        curr: null,
+        next: null,
+        head: 0,
+        initialized: false,
+        operations: 0,
+        moves: 0,
+        headAssigned: false
+      };
+      setReverseStatus("Start with head at node 10. Set curr = head to begin.");
+      renderReverse();
+    }
+
+    function performReverseOperation(automatic = false) {
+      if (!automatic) stopReversePlay();
+      if (reverseState.headAssigned) return;
+      if (!reverseState.initialized) {
+        reverseState.curr = reverseState.head;
+        reverseState.initialized = true;
+        reverseState.moves += 1;
+        setReverseStatus("First move: curr = head. Now both point to node 10.");
+        renderReverse();
+        return;
+      }
+      if (reverseState.curr === null) {
+        reverseState.head = reverseState.prev;
+        reverseState.headAssigned = true;
+        reverseState.moves += 1;
+        setReverseStatus("Last move: head = prev. head now points to node 40, the new first node.", "success");
+        renderReverse();
+        return;
+      }
+      const operation = reverseState.operations % 3;
+      if (operation === 0) {
+        reverseState.next = reverseState.links[reverseState.curr];
+        setReverseStatus("Saved the next node. The rest of the list is safe!");
+      } else if (operation === 1) {
+        reverseState.links[reverseState.curr] = reverseState.prev;
+        setReverseStatus("curr.next now points to prev. The link changed!");
+      } else {
+        reverseState.prev = reverseState.curr;
+        reverseState.curr = reverseState.next;
+        setReverseStatus(reverseState.curr === null
+          ? "curr is null. prev has reached the new head!"
+          : "Moved prev and curr forward.");
+      }
+      reverseState.operations += 1;
+      reverseState.moves += 1;
+      if (reverseState.curr === null && reverseState.operations % 3 === 0) {
+        setReverseStatus("The loop is done! curr is null and prev points to node 40. One last step: head = prev.");
+      }
+      renderReverse();
+    }
+
+    function stopReversePlay() {
+      if (reverseTimer !== null) window.clearInterval(reverseTimer);
+      reverseTimer = null;
+      reverseUi.play.textContent = "Auto play";
+      reverseUi.play.setAttribute("aria-pressed", "false");
+    }
+
+    function toggleReversePlay() {
+      if (reverseTimer !== null) {
+        stopReversePlay();
+        return;
+      }
+      if (reverseState.headAssigned) return;
+      reverseUi.play.textContent = "Pause";
+      reverseUi.play.setAttribute("aria-pressed", "true");
+      reverseTimer = window.setInterval(() => {
+        if (reverseState.headAssigned) {
+          stopReversePlay();
+          return;
+        }
+        performReverseOperation(true);
+        if (reverseState.headAssigned) stopReversePlay();
+      }, 850);
+    }
+
+    function reverseNodeDescription(index) {
+      return index === null ? "null" : `node ${index + 1} (value ${reverseState.values[index]})`;
+    }
+
+    function renderReverseDiagram() {
+      const centers = reverseState.values.map((_, index) => 80 + index * 142);
+      const width = centers.at(-1) + 95;
+      const svg = makeDiagramSvg(width, 260, "Linked list reversal. Arrows show current next references; curved arrows point backward.", "reverse-arrow");
+      reverseState.values.forEach((_, index) => {
+        const x = centers[index];
+        const target = reverseState.links[index];
+        if (target === null) {
+          svg.append(svgElement("path", { d: `M ${x} 162 L ${x} 191`, fill: "none", stroke: "#356f9b", "stroke-width": 2.5, "marker-end": "url(#reverse-arrow)" }));
+          svg.append(svgElement("text", { x, y: 210, fill: "#356f9b", "font-size": 12, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, "null"));
+        } else if (target === index + 1) {
+          svg.append(svgElement("path", { d: `M ${x + 39} 133 L ${centers[target] - 39} 133`, fill: "none", stroke: "#356f9b", "stroke-width": 2.5, "marker-end": "url(#reverse-arrow)" }));
+        } else {
+          const targetX = centers[target];
+          svg.append(svgElement("path", { d: `M ${x} 158 C ${x - 5} 206, ${targetX + 5} 206, ${targetX} 158`, fill: "none", stroke: "#356f9b", "stroke-width": 2.5, "marker-end": "url(#reverse-arrow)" }));
+          svg.append(svgElement("text", { x: (x + targetX) / 2, y: 224, fill: "#356f9b", "font-size": 10, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, "reversed link"));
+        }
+      });
+      reverseState.values.forEach((value, index) => {
+        const x = centers[index];
+        const tags = ["head", "prev", "curr", "next"].filter(name => reverseState[name] === index);
+        tags.forEach((name, row) => appendPointerTag(svg, x, 8 + row * 25, name));
+        svg.append(svgElement("rect", { x: x - 36, y: 111, width: 72, height: 52, rx: 8, fill: "#fff", stroke: "#82928a", "stroke-width": 2 }));
+        svg.append(svgElement("text", { x, y: 130, fill: "#58645f", "font-size": 9, "font-family": "ui-monospace, monospace", "text-anchor": "middle" }, `node ${index + 1}`));
+        svg.append(svgElement("text", { x, y: 152, fill: "#17211e", "font-size": 18, "font-family": "Georgia, serif", "font-weight": 700, "text-anchor": "middle" }, String(value)));
+      });
+      reverseUi.diagram.replaceChildren(svg);
+    }
+
+    function renderReverseReferences() {
+      const values = [
+        ["head", reverseNodeDescription(reverseState.head), "head-text"],
+        ["prev", reverseNodeDescription(reverseState.prev), "prev-text"],
+        ["curr", reverseNodeDescription(reverseState.curr), "curr-text"],
+        ["next", reverseNodeDescription(reverseState.next), "next-text"]
+      ];
+      reverseUi.references.replaceChildren(...values.map(([name, value, className]) => {
+        const term = document.createElement("dt");
+        term.className = className;
+        term.textContent = `${name} =`;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        const container = document.createElement("div");
+        container.append(term, description);
+        return container;
+      }));
+    }
+
+    function renderReverse() {
+      const completed = reverseState.headAssigned;
+      const loopFinished = reverseState.initialized && reverseState.curr === null;
+      const operation = reverseState.operations % 3;
+      reverseUi.stepCount.textContent = completed
+        ? `Done! ${reverseState.moves} moves`
+        : `Move ${reverseState.moves + 1} of ${REVERSE_VALUES.length * 3 + 2}`;
+      reverseUi.step.disabled = completed;
+      reverseUi.operation.textContent = !reverseState.initialized
+        ? "First move: set curr = head."
+        : loopFinished && !completed
+        ? "Last move: set head = prev."
+        : completed
+        ? "The arrows go from 40 → 30 → 20 → 10 → null, and head points to node 40."
+        : REVERSE_OPERATIONS[operation];
+      renderReverseDiagram();
+      renderReverseReferences();
+    }
+
+    twoUi.scenario.addEventListener("change", restartTwo);
+    twoUi.step.addEventListener("click", stepTwo);
+    twoUi.play.addEventListener("click", toggleTwoPlay);
+    twoUi.reset.addEventListener("click", restartTwo);
+    reverseUi.step.addEventListener("click", performReverseOperation);
+    reverseUi.play.addEventListener("click", toggleReversePlay);
+    reverseUi.reset.addEventListener("click", restartReverse);
+    restartTwo();
+    restartReverse();
+  </script>
+</body>
+</html>
