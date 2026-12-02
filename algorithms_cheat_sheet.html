@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithms Cheat Sheet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f8f4;
+      --panel: #fff;
+      --ink: #17211e;
+      --muted: #58645f;
+      --line: #cbd3cd;
+      --green: #176b52;
+      --coral: #bf4935;
+      --shadow: rgba(23, 33, 30, .06);
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      background-image: linear-gradient(rgba(23,33,30,.027) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,30,.027) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    a { color: var(--green); text-decoration: none; }
+    a:hover, a:focus-visible { color: var(--coral); text-decoration: underline; }
+    .page-shell { max-width: 1160px; margin: 0 auto; padding: 18px 18px 28px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+    .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+    .print-button { appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: .7rem 1rem; font: 600 .92rem/1.1 "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 5px 18px var(--shadow); }
+    .print-button:hover, .print-button:focus-visible { box-shadow: 0 8px 22px rgba(27,33,30,.12); }
+    .sheet { display: grid; gap: 18px; margin-top: 14px; }
+    .page { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 var(--shadow); padding: 14px; min-width: 0; }
+    .section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: start; }
+    .column { display: grid; gap: 9px; min-width: 0; align-content: start; }
+    .print-ornament { display: none; }
+    .card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 4px; padding: 8px; break-inside: avoid; }
+    .sheet-title { margin: 0; border: 0; background: var(--green); color: #fff; text-align: center; font: 700 1.5rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; padding: 12px; }
+    .card h2 { margin: 0 0 5px; font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; color: var(--green); }
+    .card p, .card li { font-size: .82rem; margin: 0; }
+    .card p + p { margin-top: .3em; }
+    ul { margin: .25em 0 0; padding-left: 1.2em; }
+    li + li { margin-top: .15em; }
+    code, pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+    code { color: var(--green); font-weight: 600; }
+    pre { margin: .3em 0; border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; font-size: .76rem; line-height: 1.3; white-space: pre-wrap; }
+    .diagram { text-align: center; color: var(--ink); background: #f7f8f4; }
+    .diagram code { color: var(--ink); }
+    .complexity { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .note { color: var(--muted) !important; }
+    table { width: 100%; border-collapse: collapse; font-size: .75rem; line-height: 1.2; }
+    th, td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { font-weight: 700; }
+    td:not(:first-child) { white-space: nowrap; }
+    @media (max-width: 700px) {
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .print-button { width: 100%; }
+      .section-grid { grid-template-columns: 1fr; }
+      .card { overflow-x: auto; }
+    }
+    @page { size: A4 landscape; margin: 7mm; }
+    @media print {
+      html, body { background: #fff; }
+      .page-shell { max-width: none; margin: 0; padding: 0; }
+      .topbar { display: none; }
+      .sheet { display: block; margin: 0; }
+      .page { height: 188mm; border: 0; border-radius: 0; box-shadow: none; padding: 0; break-inside: avoid; }
+      .page-one { break-after: page; }
+      .section-grid { display: grid; height: 188mm; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; }
+      .column { display: grid; height: 100%; gap: 1mm; align-content: center; }
+      .print-ornament { display: flex; height: 4mm; align-items: center; justify-content: center; }
+      .print-ornament::before, .print-ornament::after { width: 12mm; border-top: .35pt solid var(--line); content: ""; }
+      .print-ornament span { width: 2mm; height: 2mm; margin: 0 2mm; border: .35pt solid var(--green); transform: rotate(45deg); }
+      .card { border-left-width: 3px; border-radius: 3px; padding: 5px 6px; overflow: visible; break-inside: avoid; }
+      .sheet-title { padding: 7px; font-size: 14pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card h2 { margin-bottom: 3px; font-size: 9pt; letter-spacing: .02em; }
+      .card p, .card li { font-size: 9.5pt; line-height: 1.25; }
+      table { font-size: 8.5pt; line-height: 1.2; }
+      th, td { padding: 2px 3px; }
+      pre { font-size: 8pt; line-height: 1.2; padding: 3px 4px; }
+      .diagram { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="eyebrow"><a href="index.html">Algorithms</a> / Cheat Sheet</div>
+      <button class="print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
+    </header>
+
+    <main class="sheet">
+      <section class="page page-one" aria-label="Algorithms and sorting, page one">
+        <div class="section-grid">
+          <div class="column">
+            <h1 class="card sheet-title">Algorithms Cheat Sheet</h1>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Complexity &amp; growth</h2>
+              <p><strong>Time</strong> counts elementary operations as input size <code>n</code> grows. <strong>Auxiliary space</strong> is extra working memory, including the call stack, excluding input and output.</p>
+              <p><code>O(f(n))</code> is an asymptotic upper bound; <code>Θ(f(n))</code> is tight. Ignore constant factors and lower-order terms.</p>
+              <p class="complexity">1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ</p>
+              <p><strong>Best / worst:</strong> minimum / maximum over inputs of size n. <strong>Average:</strong> expected cost under a stated input distribution; it is not a worst-case guarantee.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Estimating work</h2>
+              <ul>
+                <li>One pass: <span class="complexity">O(n)</span>; independent consecutive passes add, so still <span class="complexity">O(n)</span>.</li>
+                <li>Two nested n-step loops: <span class="complexity">O(n²)</span>; triangular loops sum 1 + … + n = <span class="complexity">Θ(n²)</span>.</li>
+                <li>Halving or doubling each step: <span class="complexity">O(log n)</span>. An n-step loop around that work: <span class="complexity">O(n log n)</span>.</li>
+                <li>For branches use the maximum for worst case; count the actual work per iteration, not just the number of loops.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>Recursion</h2>
+              <p>Define a <strong>base case</strong>; every call must move toward it. Each unfinished call occupies a stack frame. Iteration usually avoids that call-stack cost.</p>
+              <table aria-label="Example recurrences">
+                <thead><tr><th>Recurrence</th><th>Time</th><th>Stack</th></tr></thead>
+                <tbody>
+                  <tr><td><code>T(n) = T(n−1) + O(1)</code></td><td class="complexity">O(n)</td><td>O(n)</td></tr>
+                  <tr><td><code>T(n) = T(n/2) + O(1)</code></td><td class="complexity">O(log n)</td><td>O(log n)</td></tr>
+                  <tr><td><code>T(n) = 2T(n/2) + O(n)</code></td><td class="complexity">O(n log n)</td><td>O(log n)</td></tr>
+                </tbody>
+              </table>
+              <p>Naive Fibonacci makes two overlapping calls: <span class="complexity">O(2ⁿ)</span> time upper bound, <span class="complexity">O(n)</span> stack; storing results avoids repeated work.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Searching</h2>
+              <p><code>Linear search</code> scans an array or list: best <span class="complexity">O(1)</span>, worst <span class="complexity">O(n)</span>, extra space <span class="complexity">O(1)</span>.</p>
+              <p><code>Binary search</code> requires a sorted, random-access array. Compare the middle; discard the half that cannot contain the target. Best <span class="complexity">O(1)</span>, worst <span class="complexity">O(log n)</span>; iterative space <span class="complexity">O(1)</span>.</p>
+              <p>On a linked list, finding each middle requires traversal: binary search is not logarithmic in time. Scan instead.</p>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>Sorting comparison</h2>
+              <p class="note">Array implementations; time is best / average / worst. Space is auxiliary, including recursion. <code>n</code> items, <code>k</code> possible key values.</p>
+              <table aria-label="Sorting time and auxiliary space complexities">
+                <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th></tr></thead>
+                <tbody>
+                  <tr><td>Bubble*</td><td>n</td><td>n²</td><td>n²</td><td>1</td></tr>
+                  <tr><td>Selection</td><td>n²</td><td>n²</td><td>n²</td><td>1</td></tr>
+                  <tr><td>Insertion</td><td>n</td><td>n²</td><td>n²</td><td>1</td></tr>
+                  <tr><td>Merge</td><td>n log n</td><td>n log n</td><td>n log n</td><td>n</td></tr>
+                  <tr><td>Quick†</td><td>n log n</td><td>n log n</td><td>n²</td><td>log n–n</td></tr>
+                  <tr><td>Counting‡</td><td>n+k</td><td>n+k</td><td>n+k</td><td>n+k</td></tr>
+                </tbody>
+              </table>
+              <p>All entries are <code>O(…)</code>. *Bubble stops after a swap-free pass. †Standard in-place partition with recursive calls: expected <code>O(log n)</code> stack for random pivots, worst <code>O(n)</code>; expected time assumes random pivots or suitable input distribution. ‡Stable version counts a separate temporary output array; keys in a known range.</p>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>How the sorts work</h2>
+              <p><code>Bubble</code> swaps adjacent inversions; largest remaining item moves to the end of each pass.</p>
+              <p><code>Selection</code> finds the minimum of the unsorted suffix and swaps it into place.</p>
+              <p><code>Insertion</code> inserts each item into the sorted prefix by shifting larger items. Good for nearly sorted data.</p>
+              <p><code>Merge</code> splits, sorts halves and merges them; choose from the left on equal keys for stability.</p>
+              <p><code>Quick</code> partitions around a pivot, then sorts both sides. Repeatedly unbalanced partitions cause quadratic time.</p>
+              <p><code>Counting</code> counts each integer key; cumulative counts place records in order without comparisons. Useful when <code>k</code> is small.</p>
+              <pre class="diagram" aria-label="Merge sort example"><code>[4 1 3 2] → [4 1] [3 2]
+→ [1 4] [2 3] → [1 2 3 4]</code></pre>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Properties &amp; list sorting</h2>
+              <p><strong>Stable:</strong> equal keys keep their original order. Standard bubble, insertion and merge are stable; selection and ordinary quicksort are not. Counting can be stable.</p>
+              <p><strong>In-place:</strong> uses constant auxiliary space (some definitions allow a logarithmic stack). Array merge sort is not in-place; standard recursive quicksort uses stack space.</p>
+              <p>For linked lists, merge sort relinks nodes: <span class="complexity">O(n log n)</span> time, <span class="complexity">O(log n)</span> recursive stack (bottom-up: <span class="complexity">O(1)</span> extra). Insertion sort relinks nodes, worst <span class="complexity">O(n²)</span>, extra <span class="complexity">O(1)</span>.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="page page-two" aria-label="Data structures and trees, page two">
+        <div class="section-grid">
+          <div class="column">
+            <article class="card">
+              <h2>Stacks &amp; queues</h2>
+              <pre class="diagram" aria-label="Stack and queue diagrams"><code>stack: [ A | B | C ] ← push / pop
+                   top
+queue: dequeue ← [ A | B | C ] ← enqueue
+                 front       rear</code></pre>
+              <p><strong>Stack:</strong> LIFO, last in first out; <code>push</code>, <code>pop</code>, <code>peek</code> at top. Used for calls and matching parentheses.</p>
+              <p><strong>Queue:</strong> FIFO, first in first out; <code>enqueue</code> at rear, <code>dequeue</code> / <code>peek</code> at front. Used for level-order traversal.</p>
+              <table aria-label="Stack and queue operation complexities">
+                <thead><tr><th>Implementation</th><th>Insert</th><th>Remove</th><th>Peek</th></tr></thead>
+                <tbody>
+                  <tr><td>Array stack (top at end)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+                  <tr><td>Linked stack (head)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+                  <tr><td>Circular array queue</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+                  <tr><td>Linked queue (head + tail)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+                </tbody>
+              </table>
+              <p>Fixed arrays can fill; check full / empty. Resizable arrays have amortized <code>O(1)</code> insertion, but a resize costs <code>O(n)</code>. Linked nodes use extra pointer memory.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Circular array queue</h2>
+              <p>Track <code>front</code>, <code>size</code>, capacity <code>c</code>. Next insertion index is <code>(front + size) mod c</code>; after removal set <code>front = (front + 1) mod c</code>. Empty when size = 0; full when size = c. No shifting.</p>
+              <pre class="diagram" aria-label="Circular queue wraparound"><code>indices:  0   1   2   3
+          [C] [ ] [A] [B]
+                   ↑ front → B → C ↻</code></pre>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>Priority queues</h2>
+              <p>Remove the highest-priority item, not necessarily the oldest. Table assumes a min-priority queue; sorted structures put the minimum at the head/end.</p>
+              <table aria-label="Priority queue implementation trade-offs">
+                <thead><tr><th>Implementation</th><th>Insert</th><th>Peek min</th><th>Remove min</th></tr></thead>
+                <tbody>
+                  <tr><td>Unsorted array / list</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
+                  <tr><td>Sorted array</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+                  <tr><td>Sorted linked list</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+                  <tr><td>Binary heap (array)</td><td>O(log n)</td><td>O(1)</td><td>O(log n)</td></tr>
+                </tbody>
+              </table>
+              <p>Unsorted array appends and removes by swapping with the last element; heap insert excludes occasional <code>O(n)</code> resizing. Equal-priority order depends on implementation.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Linked list operations</h2>
+              <pre class="diagram" aria-label="Singly and doubly linked list diagrams"><code>singly: head → [A] → [B] → null
+doubly: null ← [A] ⇄ [B] → null
+circular: tail.next → head</code></pre>
+              <p>A singly linked node has <code>next</code>; a doubly linked node also has <code>prev</code>. Circular lists return to the head; stop on returning, not on null.</p>
+              <table aria-label="Linked list operation complexities">
+                <tbody>
+                  <tr><th>Traverse / search / access index</th><td>O(n)</td></tr>
+                  <tr><th>Insert or delete at head</th><td>O(1)</td></tr>
+                  <tr><th>Insert after a known node</th><td>O(1)</td></tr>
+                  <tr><th>Delete after known predecessor</th><td>O(1)</td></tr>
+                  <tr><th>Delete known doubly linked node</th><td>O(1)</td></tr>
+                </tbody>
+              </table>
+              <p>Finding a node or predecessor is <code>O(n)</code>; update head/tail and both links as needed. A tail pointer gives <code>O(1)</code> append. Deleting a singly linked tail still needs its predecessor.</p>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>Pointer patterns</h2>
+              <p><strong>Reverse singly linked list:</strong> save next before changing the link; <code>prev</code> becomes the new head. <span class="complexity">O(n)</span> time, <span class="complexity">O(1)</span> space.</p>
+              <pre><code>prev = null; curr = head
+while curr ≠ null:
+  next = curr.next
+  curr.next = prev
+  prev = curr; curr = next
+head = prev</code></pre>
+              <p><strong>Slow / fast:</strong> move one / two steps. Fast reaching the end finds the middle; meeting detects a cycle. <span class="complexity">O(n)</span> time, <span class="complexity">O(1)</span> space. Guard both fast and fast.next.</p>
+              <p><strong>Merge sorted lists:</strong> repeatedly link the smaller front node; append the remainder. For lengths m and n: <span class="complexity">O(m+n)</span> time, <span class="complexity">O(1)</span> extra iteratively.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Binary trees</h2>
+              <pre class="diagram" aria-label="Binary tree: 4 is root, children 2 and 6; 2 has children 1 and 3"><code>       4  ← root
+      / \
+     2   6
+    / \
+   1   3  ← leaves</code></pre>
+              <p>Each node has at most two children. <strong>Parent</strong> connects to a child; a <strong>leaf</strong> has none; a <strong>subtree</strong> is a node and its descendants. <strong>Depth</strong> is edges from root; <strong>height</strong> is edges on the longest path down to a leaf. Root depth and leaf height are 0.</p>
+            </article>
+          </div>
+          <div class="column">
+            <article class="card">
+              <h2>Tree traversals</h2>
+              <table aria-label="Traversal orders for the illustrated tree">
+                <thead><tr><th>Order</th><th>Rule</th><th>Example</th></tr></thead>
+                <tbody>
+                  <tr><td>Preorder</td><td>node, left, right</td><td>4 2 1 3 6</td></tr>
+                  <tr><td>Inorder</td><td>left, node, right</td><td>1 2 3 4 6</td></tr>
+                  <tr><td>Postorder</td><td>left, right, node</td><td>1 3 2 6 4</td></tr>
+                  <tr><td>Level order</td><td>breadth-first, queue</td><td>4 2 6 1 3</td></tr>
+                </tbody>
+              </table>
+              <p>All visit <code>n</code> nodes in <span class="complexity">O(n)</span> time. Recursive DFS uses <span class="complexity">O(h+1)</span> stack for height h; iterative DFS uses an explicit stack. Level order uses a queue of up to <span class="complexity">O(n)</span> nodes.</p>
+            </article>
+            <span class="print-ornament" aria-hidden="true"><span></span></span>
+            <article class="card">
+              <h2>Binary search trees</h2>
+              <p>For every node: all keys in its left subtree are smaller; all in its right subtree are larger. Reject duplicates or consistently allow equal keys on one side. Inorder visits keys in sorted order.</p>
+              <p><strong>Search / insert:</strong> compare and follow one branch; insert at the missing child. <strong>Delete:</strong> leaf: unlink; one child: replace with child; two children: replace with inorder successor (minimum of right subtree), then remove that successor.</p>
+              <table aria-label="Binary search tree operation complexities">
+                <thead><tr><th>Search / insert / delete</th><th>Height</th><th>Time</th></tr></thead>
+                <tbody>
+                  <tr><td>Balanced tree</td><td>O(log n)</td><td>O(log n)</td></tr>
+                  <tr><td>Degenerate chain</td><td>O(n)</td><td>O(n)</td></tr>
+                </tbody>
+              </table>
+              <p>All three take <code>O(h+1)</code> on a tree of height h. A plain BST does not guarantee balance; sorted insertions can create a chain. A self-balancing BST maintains logarithmic height.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
