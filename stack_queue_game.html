@@ -24,11 +24,9 @@ button[aria-pressed="true"],button.primary { background:var(--green); color:whit
 .modes,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0; }
 .workbench { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
 .panel { min-width:0; border-top:2px solid var(--ink); padding-top:14px; }
-.stage { height:380px; overflow:auto; padding:20px; border:2px solid var(--line); border-radius:10px; background:#1d6b4fe6; background-image:radial-gradient(#ffffff14 1px,transparent 1px); background-size:14px 14px; }
-.elements { display:flex; width:max-content; min-width:100%; align-items:flex-start; padding:4px 0; }
-.elements.stack { flex-direction:column; width:100%; align-items:center; }
+.stage { height:270px; display:flex; flex-direction:column; overflow:auto; padding:16px 20px 0; border:2px solid var(--line); border-radius:10px; background:#1d6b4fe6; background-image:radial-gradient(#ffffff14 1px,transparent 1px); background-size:14px 14px; }
+.elements { display:flex; width:max-content; min-width:100%; align-items:flex-start; margin:auto 0; padding:0 0 22px; }
 .elements .card + .card { margin-left:-54px; }
-.elements.stack .card + .card { margin-left:0; margin-top:-100px; }
 .card { position:relative; flex-shrink:0; width:96px; height:128px; border:1px solid #8a948e; border-radius:8px; background:white; color:#17211e; box-shadow:0 1px 4px #0006; font:700 20px/1 Georgia,serif; }
 .card.red { color:#c0392b; }
 .card .corner { position:absolute; top:7px; left:6px; display:flex; flex-direction:column; align-items:center; font-size:17px; line-height:1.05; letter-spacing:-1px; }
@@ -40,7 +38,7 @@ button[aria-pressed="true"],button.primary { background:var(--green); color:whit
 .card.accessible { box-shadow:0 0 0 3px #f0c24b,0 2px 8px #0008; }
 .card.recent { animation:arrive .25s ease-out; }
 .elements p,.elements .empty { color:#fff; margin:0; }
-.direction { color:#fff; font-weight:700; margin-bottom:12px; }
+.direction { color:#fff; font-weight:700; }
 .status { min-height:75px; border-left:4px solid #d49a25; padding:10px 12px; background:white; }
 .note { color:var(--muted); font-size:14px; }
 pre { overflow:auto; border:1px solid var(--line); background:white; padding:14px; font:13px/1.65 Consolas,monospace; }
@@ -52,6 +50,8 @@ pre { overflow:auto; border:1px solid var(--line); background:white; padding:14p
 .steps button.done::after { content:" ✓"; }
 .choices { display:flex; flex-wrap:wrap; gap:56px; margin:12px 0; }
 .choices button { flex:1 1 0; display:flex; gap:8px; align-items:center; justify-content:center; min-height:150px; min-width:120px; padding:10px 14px; font-size:20px; }
+.choices .elements { width:auto; min-width:0; padding:4px 0 26px; }
+.choices .tag { color:var(--green); }
 .choices button.wrong { border-color:var(--coral); background:#f8dcd6; }
 .choices button.right { border-color:var(--green); background:#bfe5d3; }
 #feedback { min-height:60px; }
@@ -126,8 +126,8 @@ const EXERCISES = [
   { title:'Stack · peek leaves cards in place', mode:'stack', ops:[A,B,['peek']], question:'After peek(), what will stack.pop() return?', choices:['A♠','7♥','null'], answer:'7♥', why:'peek() returns 7♥ without removing it. The next pop() still returns 7♥.' },
   { title:'Queue · peek leaves cards in place', mode:'queue', ops:[A,B,['peek']], question:'After peek(), what will queue.poll() return?', choices:['A♠','7♥','null'], answer:'A♠', why:'peek() inspects the front without removing it, so poll() still returns A♠.' },
   { title:'Stack · interleaved operations', mode:'stack', ops:[A,B,C,['remove'],D], question:'What will stack.pop() return next?', choices:['A♠','K♦','4♣'], answer:'4♣', why:'The first pop() removed K♦. Then push("4♣") placed 4♣ on top of 7♥ and A♠.' },
-  { title:'Queue · remaining cards', mode:'queue', ops:[A,B,['remove'],C,['peek']], question:'What remains, from FRONT to BACK? Do not perform another removal.', choices:['7♥, K♦','K♦, 7♥','K♦'], answer:'7♥, K♦', why:'poll() removed A♠. offer("K♦") added at the back. peek() leaves both 7♥ and K♦ in place.' },
-  { title:'Stack · remaining cards', mode:'stack', ops:[A,B,['remove'],C,D,['remove']], question:'What remains, from TOP to BOTTOM? Do not perform another removal.', choices:['A♠, K♦','K♦, A♠','7♥, K♦'], answer:'K♦, A♠', why:'The pops removed 7♥ and then 4♣. The top is K♦; the bottom is A♠.' },
+  { title:'Queue · remaining cards', mode:'queue', structure:true, ops:[A,B,['remove'],C,['peek']], question:'What remains, from FRONT to BACK? Do not perform another removal.', choices:['7♥, K♦','K♦, 7♥','K♦'], answer:'7♥, K♦', why:'poll() removed A♠. offer("K♦") added at the back. peek() leaves both 7♥ and K♦ in place.' },
+  { title:'Stack · remaining cards', mode:'stack', structure:true, ops:[A,B,['remove'],C,D,['remove']], question:'What remains in the stack? Do not perform another removal.', choices:['A♠, K♦','K♦, A♠','7♥, K♦'], answer:'K♦, A♠', why:'The pops removed 7♥ and then 4♣. The top is K♦; the bottom is A♠.' },
   { title:'Queue · empty removal', mode:'queue', ops:[A,['remove']], question:'What will queue.poll() return next?', choices:['A♠','null','NoSuchElementException'], answer:'null', why:'The queue is empty. ArrayDeque.poll() returns null rather than throwing.' },
   { title:'Stack · empty inspection', mode:'stack', ops:[A,['remove']], question:'What will stack.peek() return next?', choices:['A♠','null','NoSuchElementException'], answer:'null', why:'peek() returns null on an empty ArrayDeque. No card is removed.' },
   { title:'Stack · empty removal', mode:'stack', ops:[A,['remove']], question:'What happens with the next stack.pop()?', choices:['A♠','null','NoSuchElementException'], answer:'NoSuchElementException', why:'ArrayDeque.pop() throws NoSuchElementException when empty. This differs from queue.poll(), which returns null.' }
@@ -150,6 +150,18 @@ function cardElement(text, extra = '') {
 }
 const states = { stack:new Structure('stack'), queue:new Structure('queue') };
 let mode = 'stack';
+function drawCards(container, ordered, stack, highlight = false) {
+  // Stack: bottom card leftmost, new cards land on top at the right and leave from the right, so the top is last and fully visible. Queue: the front card stays leftmost and on top; new cards slide in underneath on the right.
+  const drawn = stack ? [...ordered].reverse() : ordered;
+  drawn.forEach((value, index) => {
+    const last = index === drawn.length - 1, accessible = stack ? last : index === 0 || last;
+    const card = cardElement(value, `${accessible ? 'accessible' : 'buried'}${highlight && last ? ' recent' : ''}`);
+    const tag = stack ? (last ? 'TOP' : '') : [index === 0 ? 'FRONT' : '', last ? 'BACK' : ''].filter(Boolean).join(' / ');
+    card.style.zIndex = stack ? index + 1 : drawn.length - index;
+    if (tag) { const small = document.createElement('span'); small.className = 'tag'; small.textContent = tag; card.append(small); }
+    container.append(card);
+  });
+}
 function render(highlight = false) {
   const state = states[mode], stack = mode === 'stack';
   $('stack-mode').setAttribute('aria-pressed', String(stack));
@@ -158,20 +170,11 @@ function render(highlight = false) {
   $('rule').textContent = stack ? 'LIFO — Last In, First Out. Like plates: add, remove, and inspect at the top.' : 'FIFO — First In, First Out. Like a waiting line: join at the back, leave from the front.';
   $('insert').textContent = stack ? 'Push' : 'Offer';
   $('remove').textContent = stack ? 'Pop' : 'Poll';
-  $('direction').textContent = stack ? '↓ push onto TOP · pop from TOP · peek at TOP' : 'poll / peek at FRONT (fixed on the left) · offer at BACK (new cards join on the right) →';
+  $('direction').textContent = stack ? 'push onto TOP (new cards land on the right) · pop / peek at TOP (the rightmost card) →' : 'poll / peek at FRONT (fixed on the left) · offer at BACK (new cards join on the right) →';
   $('elements').className = `elements ${stack ? 'stack' : 'queue'}`;
   $('elements').replaceChildren();
   const ordered = state.order();
-  // Stack: bottom first, so the top is last and fully visible. Queue: the front card stays leftmost and on top; new cards slide in underneath on the right.
-  const drawn = stack ? [...ordered].reverse() : ordered;
-  drawn.forEach((value, index) => {
-    const last = index === drawn.length - 1, accessible = stack ? last : index === 0 || last;
-    const card = cardElement(value, `${accessible ? 'accessible' : 'buried'}${highlight && last ? ' recent' : ''}`);
-    const tag = stack ? (last ? 'TOP' : '') : [index === 0 ? 'FRONT' : '', last ? 'BACK' : ''].filter(Boolean).join(' / ');
-    if (!stack) card.style.zIndex = drawn.length - index;
-    if (tag) { const small = document.createElement('span'); small.className = 'tag'; small.textContent = tag; card.append(small); }
-    $('elements').append(card);
-  });
+  drawCards($('elements'), ordered, stack, highlight);
   if (!ordered.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Empty — add your first card.'; $('elements').append(empty); }
   $('size').textContent = `${ordered.length} card${ordered.length === 1 ? '' : 's'} · ${stack ? 'TOP → BOTTOM' : 'FRONT → BACK'}${ordered.length ? ': ' + ordered.join(', ') : ''}`;
   const declaration = stack ? 'Deque<String> stack = new ArrayDeque<>();' : 'Queue<String> queue = new ArrayDeque<>();';
@@ -204,9 +207,15 @@ $('reset').addEventListener('click', () => {
 });
 let current = 0;
 const solved = new Set();
-function choiceContent(choice) {
+function choiceContent(choice, exercise) {
   const parts = choice.split(', ');
-  return parts.every(isCard) ? parts.map(part => cardElement(part)) : [choice];
+  if (!parts.every(isCard)) return [choice];
+  if (!exercise.structure) return parts.map(part => cardElement(part));
+  const stack = exercise.mode === 'stack', container = document.createElement('div');
+  container.className = `elements ${stack ? 'stack' : 'queue'}`;
+  container.setAttribute('role', 'list');
+  drawCards(container, parts, stack);
+  return [container];
 }
 function renderSteps() {
   $('steps').replaceChildren();
@@ -229,7 +238,7 @@ function showExercise() {
   exercise.choices.forEach(choice => {
     const button = document.createElement('button');
     button.type = 'button'; button.setAttribute('aria-label', choice);
-    button.append(...choiceContent(choice));
+    button.append(...choiceContent(choice, exercise));
     button.addEventListener('click', () => answer(button, choice));
     $('choices').append(button);
   });
