@@ -181,8 +181,8 @@
           <dl id="two-references" class="references"></dl>
           <p id="two-result" class="explanation"></p>
           <div class="legend" aria-label="Pointer color key">
-            <span><i class="swatch slow"></i>slow</span>
-            <span><i class="swatch fast"></i>fast</span>
+            <span><i class="swatch slow"></i><span aria-hidden="true">🐢</span> slow</span>
+            <span><i class="swatch fast"></i><span aria-hidden="true">🐇</span> fast</span>
           </div>
           <p class="takeaway">Moving a pointer does not change the links. <code>null</code> means there is no next node.</p>
         </section>
@@ -409,10 +409,11 @@
 
     function appendPointerTag(svg, x, y, name) {
       const style = PALETTE[name];
-      const width = name.length * 7 + 14;
+      const emoji = { slow: "🐢", fast: "🐇" }[name];
+      const width = name.length * 7 + 14 + (emoji ? 20 : 0);
       const group = svgElement("g", { "aria-hidden": "true" });
       group.append(svgElement("rect", { x: x - width / 2, y, width, height: 22, rx: 5, fill: style.fill, stroke: style.color, "stroke-width": 1.5 }));
-      group.append(svgElement("text", { x, y: y + 15, fill: style.color, "font-size": 11, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, name));
+      group.append(svgElement("text", { x, y: y + 15, fill: style.color, "font-size": 11, "font-family": "ui-monospace, monospace", "font-weight": 800, "text-anchor": "middle" }, emoji ? `${emoji} ${name}` : name));
       svg.append(group);
     }
 
