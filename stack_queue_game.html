@@ -24,26 +24,41 @@ button[aria-pressed="true"],button.primary { background:var(--green); color:whit
 .modes,.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0; }
 .workbench { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
 .panel { min-width:0; border-top:2px solid var(--ink); padding-top:14px; }
-.stage { height:330px; overflow:auto; padding:20px; border:2px solid var(--line); border-radius:10px; background:#ffffffcf; }
-.elements { display:flex; gap:8px; width:max-content; min-width:100%; align-items:center; }
-.elements.stack { flex-direction:column; width:100%; }
-.cell { flex-shrink:0; min-width:80px; border:2px solid var(--green); border-radius:6px; background:#d9eee5; padding:9px; text-align:center; font:bold 24px Georgia,serif; }
-.stack .cell { width:150px; }
-.cell small { display:block; font:700 11px/1.5 "Segoe UI",sans-serif; }
-.cell.recent { background:#fff0c4; border-color:#876015; animation:arrive .18s ease-out; }
-.direction { color:var(--green); font-weight:700; margin-bottom:12px; }
+.stage { height:380px; overflow:auto; padding:20px; border:2px solid var(--line); border-radius:10px; background:#1d6b4fe6; background-image:radial-gradient(#ffffff14 1px,transparent 1px); background-size:14px 14px; }
+.elements { display:flex; width:max-content; min-width:100%; align-items:flex-start; padding:4px 0; }
+.elements.stack { flex-direction:column; width:100%; align-items:center; }
+.elements .card + .card { margin-left:-54px; }
+.elements.stack .card + .card { margin-left:0; margin-top:-100px; }
+.card { position:relative; flex-shrink:0; width:96px; height:128px; border:1px solid #8a948e; border-radius:8px; background:white; color:#17211e; box-shadow:0 1px 4px #0006; font:700 20px/1 Georgia,serif; }
+.card.red { color:#c0392b; }
+.card .corner { position:absolute; top:7px; left:6px; display:flex; flex-direction:column; align-items:center; font-size:17px; line-height:1.05; letter-spacing:-1px; }
+.card .corner.right { left:auto; right:6px; }
+.card .pip { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px; line-height:1; }
+.card .corner.bottom { top:auto; bottom:7px; transform:rotate(180deg); }
+.card .tag { position:absolute; left:0; right:0; bottom:-22px; text-align:center; font:700 11px/1.5 "Segoe UI",sans-serif; color:#fff; letter-spacing:.05em; }
+.card.buried { filter:brightness(.82); }
+.card.accessible { box-shadow:0 0 0 3px #f0c24b,0 2px 8px #0008; }
+.card.recent { animation:arrive .25s ease-out; }
+.elements p,.elements .empty { color:#fff; margin:0; }
+.direction { color:#fff; font-weight:700; margin-bottom:12px; }
 .status { min-height:75px; border-left:4px solid #d49a25; padding:10px 12px; background:white; }
 .note { color:var(--muted); font-size:14px; }
-input[type="number"] { width:105px; }
 pre { overflow:auto; border:1px solid var(--line); background:white; padding:14px; font:13px/1.65 Consolas,monospace; }
 #java-code { max-height:420px; }
 #prediction { margin-top:28px; }
-#exercise-select { max-width:100%; width:100%; }
+.steps { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px; }
+.steps button { min-width:42px; padding:6px 10px; }
+.steps button.done { border-color:var(--green); background:#d9eee5; }
+.steps button.done::after { content:" ✓"; }
+.choices { display:flex; flex-wrap:wrap; gap:56px; margin:12px 0; }
+.choices button { flex:1 1 0; display:flex; gap:8px; align-items:center; justify-content:center; min-height:150px; min-width:120px; padding:10px 14px; font-size:20px; }
+.choices button.wrong { border-color:var(--coral); background:#f8dcd6; }
+.choices button.right { border-color:var(--green); background:#bfe5d3; }
 #feedback { min-height:60px; }
 .correct { color:var(--green); }
 .incorrect { color:var(--coral); }
 [hidden] { display:none !important; }
-@keyframes arrive { from { transform:translateY(-6px); opacity:.5; } to { transform:translateY(0); opacity:1; } }
+@keyframes arrive { from { transform:translateY(-14px) scale(1.05); opacity:.5; } to { transform:translateY(0); opacity:1; } }
 @media(max-width:700px) { .workbench { grid-template-columns:1fr; } h1 { font-size:34px; } }
 @media(prefers-reduced-motion:reduce) { * { animation:none !important; } }
 </style>
@@ -56,27 +71,30 @@ pre { overflow:auto; border:1px solid var(--line); background:white; padding:14p
 <div class="workbench">
 <section class="panel" aria-labelledby="structure-title">
 <h2 id="structure-title">Experiment · Stack</h2>
-<p class="note">Each mode keeps its own state. Insert 10, 20, 30 in both, then remove once to compare. Reset empties the selected mode.</p>
+<p class="note">Each mode keeps its own state. Add the same three cards to both, then remove once to compare. Only the highlighted card can be touched; the rest are buried. Reset empties the selected mode.</p>
 <div class="stage" tabindex="0" role="region" aria-label="Scrollable structure"><div id="direction" class="direction"></div><div id="elements" class="elements stack" role="list" aria-label="Values in removal order"></div></div>
 <p id="size" class="note"></p>
-<form id="insert-form" class="controls"><label for="value">Value</label><input id="value" type="number" min="-999" max="999" step="1" value="10" required><button id="insert" class="primary" type="submit">Push</button></form>
+<form id="insert-form" class="controls"><label for="rank">Card</label><select id="rank" aria-label="Rank"></select><select id="suit" aria-label="Suit"></select><button id="insert" class="primary" type="submit">Push</button><button id="random" type="button">🎲 Random card</button></form>
 <div class="controls"><button id="remove">Pop</button><button id="peek">Peek</button><button id="reset">Reset</button></div>
 <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 </section>
 <section class="panel" aria-labelledby="java-title"><h2 id="java-title">Your actions in Java</h2><p class="note">All operations since reset, in execution order. Comments show return values. The panel scrolls as history grows.</p><pre id="java-code" tabindex="0" aria-label="Java operation history"></pre>
 <p class="note">Use <code>ArrayDeque</code> instead of the legacy <code>Stack</code> class for ordinary stack usage. Add/remove operations are amortized O(1); <code>peek()</code> is O(1). Resizing occasionally takes longer.</p>
-<p class="note">Stacks and queues describe access rules. Arrays or linked lists can implement either; this Java example uses an array-backed deque. Numbers in boxes are <strong>values</strong>, not indices.</p></section>
+<p class="note">Stacks and queues describe access rules. Arrays or linked lists can implement either; this Java example uses an array-backed deque. Cards are <strong>values</strong>, not indices.</p></section>
 </div>
-<section id="prediction" class="panel" aria-labelledby="prediction-title"><h2 id="prediction-title">Predict before running</h2><p>These independent exercises start empty. They do not change your experiment. Choose an answer, then check your reasoning.</p>
-<label for="exercise-select">Exercise · introductory to challenging</label><select id="exercise-select"></select>
+<section id="prediction" class="panel" aria-labelledby="prediction-title"><h2 id="prediction-title">Predict before running</h2><p>These independent exercises start empty. They do not change your experiment. Click an answer. When you are right, continue to the next question.</p>
+<div id="steps" class="steps" role="group" aria-label="Exercises · introductory to challenging"></div>
 <pre id="exercise-code"></pre><p id="question"></p>
-<form id="answer-form"><label for="answer">Your prediction</label> <select id="answer" required></select> <button class="primary">Check answer</button></form>
+<div id="choices" class="choices" role="group" aria-label="Your prediction"></div>
 <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+<button id="next" class="primary" hidden>Next question →</button>
 </section>
 <noscript><p>Enable JavaScript to experiment and answer predictions. Stack: last in, first out. Queue: first in, first out.</p></noscript>
 </main>
 <script>
 // <model>
+const SUITS = ['♠','♥','♦','♣'], RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const isCard = text => /^(10|[2-9JQKA])[♠♥♦♣]$/.test(text);
 class Structure {
   constructor(mode) { this.mode = mode; this.values = []; this.history = []; }
   run(action, value) {
@@ -93,28 +111,43 @@ class Structure {
       explanation = this.values.length ? action === 'peek' ? `Inspected ${result}; nothing was removed.` : `Removed ${result}, the ${name === 'stack' ? 'most recently inserted' : 'oldest'} element.` : `Empty ${name}: ${result === 'NoSuchElementException' ? 'pop() throws NoSuchElementException' : `${method}() returns null`}. Nothing changed.`;
       if (action === 'remove' && this.values.length) this.values.splice(index, 1);
     }
-    const call = `${name}.${method}(${action === 'add' ? value : ''})`;
+    const call = `${name}.${method}(${action === 'add' ? JSON.stringify(value) : ''})`;
     this.history.push(result === 'NoSuchElementException'
       ? `try { ${call}; } catch (java.util.NoSuchElementException e) { /* empty stack */ } // throws NoSuchElementException; caught so we can continue`
-      : `${call}; // ${result === 'void' ? 'no return value' : 'returns ' + result}`);
+      : `${call}; // ${result === 'void' ? 'no return value' : 'returns ' + (isCard(result) ? JSON.stringify(result) : result)}`);
     return { explanation: `${call} — ${explanation}`, result };
   }
   order() { return this.mode === 'stack' ? [...this.values].reverse() : [...this.values]; }
 }
+const A = ['add','A♠'], B = ['add','7♥'], C = ['add','K♦'], D = ['add','4♣'];
 const EXERCISES = [
-  { title:'Stack · next removed', mode:'stack', ops:[['add',10],['add',20],['add',30]], question:'What will stack.pop() return next?', choices:['10','20','30'], answer:'30', why:'LIFO removes the newest value: 30, at the top.' },
-  { title:'Queue · next removed', mode:'queue', ops:[['add',10],['add',20],['add',30]], question:'What will queue.poll() return next?', choices:['10','20','30'], answer:'10', why:'FIFO removes the oldest value: 10, at the front. The same insertions in a stack would return 30.' },
-  { title:'Stack · peek leaves values in place', mode:'stack', ops:[['add',10],['add',20],['peek']], question:'After peek(), what will stack.pop() return?', choices:['10','20','null'], answer:'20', why:'peek() returns 20 without removing it. The next pop() still returns 20.' },
-  { title:'Queue · peek leaves values in place', mode:'queue', ops:[['add',10],['add',20],['peek']], question:'After peek(), what will queue.poll() return?', choices:['10','20','null'], answer:'10', why:'peek() inspects the front without removing it, so poll() still returns 10.' },
-  { title:'Stack · interleaved operations', mode:'stack', ops:[['add',10],['add',20],['add',30],['remove'],['add',40]], question:'What will stack.pop() return next?', choices:['10','30','40'], answer:'40', why:'The first pop() removed 30. Then push(40) placed 40 on top of 20 and 10.' },
-  { title:'Queue · remaining values', mode:'queue', ops:[['add',10],['add',20],['remove'],['add',30],['peek']], question:'What remains, from FRONT to BACK? Do not perform another removal.', choices:['20, 30','30, 20','30'], answer:'20, 30', why:'poll() removed 10. offer(30) added at the back. peek() leaves both 20 and 30 in place.' },
-  { title:'Stack · remaining values', mode:'stack', ops:[['add',10],['add',20],['remove'],['add',30],['add',40],['remove']], question:'What remains, from TOP to BOTTOM? Do not perform another removal.', choices:['10, 30','30, 10','20, 30'], answer:'30, 10', why:'The pops removed 20 and then 40. The top is 30; the bottom is 10.' },
-  { title:'Queue · empty removal', mode:'queue', ops:[['add',10],['remove']], question:'What will queue.poll() return next?', choices:['10','null','NoSuchElementException'], answer:'null', why:'The queue is empty. ArrayDeque.poll() returns null rather than throwing.' },
-  { title:'Stack · empty inspection', mode:'stack', ops:[['add',10],['remove']], question:'What will stack.peek() return next?', choices:['10','null','NoSuchElementException'], answer:'null', why:'peek() returns null on an empty ArrayDeque. No element is removed.' },
-  { title:'Stack · empty removal', mode:'stack', ops:[['add',10],['remove']], question:'What happens with the next stack.pop()?', choices:['0','null','NoSuchElementException'], answer:'NoSuchElementException', why:'ArrayDeque.pop() throws NoSuchElementException when empty. This differs from queue.poll(), which returns null.' }
+  { title:'Stack · next removed', mode:'stack', ops:[A,B,C], question:'What will stack.pop() return next?', choices:['A♠','7♥','K♦'], answer:'K♦', why:'LIFO removes the newest card: K♦, on top.' },
+  { title:'Queue · next removed', mode:'queue', ops:[A,B,C], question:'What will queue.poll() return next?', choices:['A♠','7♥','K♦'], answer:'A♠', why:'FIFO removes the oldest card: A♠, at the front. The same cards in a stack would return K♦.' },
+  { title:'Stack · peek leaves cards in place', mode:'stack', ops:[A,B,['peek']], question:'After peek(), what will stack.pop() return?', choices:['A♠','7♥','null'], answer:'7♥', why:'peek() returns 7♥ without removing it. The next pop() still returns 7♥.' },
+  { title:'Queue · peek leaves cards in place', mode:'queue', ops:[A,B,['peek']], question:'After peek(), what will queue.poll() return?', choices:['A♠','7♥','null'], answer:'A♠', why:'peek() inspects the front without removing it, so poll() still returns A♠.' },
+  { title:'Stack · interleaved operations', mode:'stack', ops:[A,B,C,['remove'],D], question:'What will stack.pop() return next?', choices:['A♠','K♦','4♣'], answer:'4♣', why:'The first pop() removed K♦. Then push("4♣") placed 4♣ on top of 7♥ and A♠.' },
+  { title:'Queue · remaining cards', mode:'queue', ops:[A,B,['remove'],C,['peek']], question:'What remains, from FRONT to BACK? Do not perform another removal.', choices:['7♥, K♦','K♦, 7♥','K♦'], answer:'7♥, K♦', why:'poll() removed A♠. offer("K♦") added at the back. peek() leaves both 7♥ and K♦ in place.' },
+  { title:'Stack · remaining cards', mode:'stack', ops:[A,B,['remove'],C,D,['remove']], question:'What remains, from TOP to BOTTOM? Do not perform another removal.', choices:['A♠, K♦','K♦, A♠','7♥, K♦'], answer:'K♦, A♠', why:'The pops removed 7♥ and then 4♣. The top is K♦; the bottom is A♠.' },
+  { title:'Queue · empty removal', mode:'queue', ops:[A,['remove']], question:'What will queue.poll() return next?', choices:['A♠','null','NoSuchElementException'], answer:'null', why:'The queue is empty. ArrayDeque.poll() returns null rather than throwing.' },
+  { title:'Stack · empty inspection', mode:'stack', ops:[A,['remove']], question:'What will stack.peek() return next?', choices:['A♠','null','NoSuchElementException'], answer:'null', why:'peek() returns null on an empty ArrayDeque. No card is removed.' },
+  { title:'Stack · empty removal', mode:'stack', ops:[A,['remove']], question:'What happens with the next stack.pop()?', choices:['A♠','null','NoSuchElementException'], answer:'NoSuchElementException', why:'ArrayDeque.pop() throws NoSuchElementException when empty. This differs from queue.poll(), which returns null.' }
 ];
 // </model>
 const $ = id => document.getElementById(id);
+function cardElement(text, extra = '') {
+  const suit = text.slice(-1), rank = text.slice(0, -1), card = document.createElement('div');
+  card.className = `card ${suit === '♥' || suit === '♦' ? 'red' : ''} ${extra}`;
+  card.setAttribute('role', 'listitem');
+  card.setAttribute('aria-label', text);
+  const corner = document.createElement('span'); corner.className = 'corner'; corner.append(rank, document.createElement('span'));
+  corner.lastChild.textContent = suit;
+  const corners = [corner, ...['right', 'bottom', 'right bottom'].map(position => {
+    const copy = corner.cloneNode(true); copy.className = `corner ${position}`; copy.setAttribute('aria-hidden', 'true'); return copy;
+  })];
+  const pip = document.createElement('span'); pip.className = 'pip'; pip.textContent = suit; pip.setAttribute('aria-hidden', 'true');
+  card.append(...corners, pip);
+  return card;
+}
 const states = { stack:new Structure('stack'), queue:new Structure('queue') };
 let mode = 'stack';
 function render(highlight = false) {
@@ -125,22 +158,23 @@ function render(highlight = false) {
   $('rule').textContent = stack ? 'LIFO — Last In, First Out. Like plates: add, remove, and inspect at the top.' : 'FIFO — First In, First Out. Like a waiting line: join at the back, leave from the front.';
   $('insert').textContent = stack ? 'Push' : 'Offer';
   $('remove').textContent = stack ? 'Pop' : 'Poll';
-  $('direction').textContent = stack ? '↓ push to TOP · ↑ pop from TOP · peek at TOP' : '← poll from FRONT · peek at FRONT | offer at BACK ←';
-  $('elements').className = `elements ${stack ? 'stack' : ''}`;
+  $('direction').textContent = stack ? '↓ push onto TOP · pop from TOP · peek at TOP' : 'poll / peek at FRONT (fixed on the left) · offer at BACK (new cards join on the right) →';
+  $('elements').className = `elements ${stack ? 'stack' : 'queue'}`;
   $('elements').replaceChildren();
   const ordered = state.order();
-  ordered.forEach((value, index) => {
-    const cell = document.createElement('div');
-    cell.className = `cell${highlight && index === (stack ? 0 : ordered.length - 1) ? ' recent' : ''}`;
-    cell.setAttribute('role','listitem');
-    const label = stack ? index === 0 ? 'TOP' : '' : [index === 0 ? 'FRONT' : '', index === ordered.length - 1 ? 'BACK' : ''].filter(Boolean).join(' / ');
-    cell.textContent = value;
-    const small = document.createElement('small'); small.textContent = label; cell.append(small);
-    $('elements').append(cell);
+  // Stack: bottom first, so the top is last and fully visible. Queue: the front card stays leftmost and on top; new cards slide in underneath on the right.
+  const drawn = stack ? [...ordered].reverse() : ordered;
+  drawn.forEach((value, index) => {
+    const last = index === drawn.length - 1, accessible = stack ? last : index === 0 || last;
+    const card = cardElement(value, `${accessible ? 'accessible' : 'buried'}${highlight && last ? ' recent' : ''}`);
+    const tag = stack ? (last ? 'TOP' : '') : [index === 0 ? 'FRONT' : '', last ? 'BACK' : ''].filter(Boolean).join(' / ');
+    if (!stack) card.style.zIndex = drawn.length - index;
+    if (tag) { const small = document.createElement('span'); small.className = 'tag'; small.textContent = tag; card.append(small); }
+    $('elements').append(card);
   });
-  if (!ordered.length) { const empty = document.createElement('p'); empty.textContent = 'Empty — add your first value.'; $('elements').append(empty); }
-  $('size').textContent = `${ordered.length} element${ordered.length === 1 ? '' : 's'} · ${stack ? 'TOP → BOTTOM' : 'FRONT → BACK'}${ordered.length ? ': ' + ordered.join(', ') : ''}`;
-  const declaration = stack ? 'Deque<Integer> stack = new ArrayDeque<>();' : 'Queue<Integer> queue = new ArrayDeque<>();';
+  if (!ordered.length) { const empty = document.createElement('p'); empty.className = 'empty'; empty.textContent = 'Empty — add your first card.'; $('elements').append(empty); }
+  $('size').textContent = `${ordered.length} card${ordered.length === 1 ? '' : 's'} · ${stack ? 'TOP → BOTTOM' : 'FRONT → BACK'}${ordered.length ? ': ' + ordered.join(', ') : ''}`;
+  const declaration = stack ? 'Deque<String> stack = new ArrayDeque<>();' : 'Queue<String> queue = new ArrayDeque<>();';
   $('java-code').textContent = `import java.util.ArrayDeque;\nimport java.util.${stack ? 'Deque' : 'Queue'};\n\n${declaration}\n${state.history.join('\n')}`;
   $('java-code').scrollTop = $('java-code').scrollHeight;
 }
@@ -151,35 +185,72 @@ function operate(action, value) {
 for (const next of ['stack','queue']) $(next + '-mode').addEventListener('click', () => {
   mode = next; render(); $('status').textContent = `Showing your ${mode}. Its saved state and Java history are restored.`;
 });
+RANKS.forEach(rank => $('rank').add(new Option(rank, rank)));
+SUITS.forEach(suit => $('suit').add(new Option(suit, suit)));
+$('rank').value = '7'; $('suit').value = '♥';
 $('insert-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (!$('insert-form').reportValidity()) return;
-  operate('add',Number($('value').value));
+  operate('add', $('rank').value + $('suit').value);
+});
+$('random').addEventListener('click', () => {
+  $('rank').value = RANKS[Math.floor(Math.random() * RANKS.length)];
+  $('suit').value = SUITS[Math.floor(Math.random() * SUITS.length)];
+  operate('add', $('rank').value + $('suit').value);
 });
 $('remove').addEventListener('click', () => operate('remove'));
 $('peek').addEventListener('click', () => operate('peek'));
 $('reset').addEventListener('click', () => {
   states[mode] = new Structure(mode); render(); $('status').textContent = `Reset: the ${mode} is empty and its Java history has been cleared.`;
 });
-EXERCISES.forEach((exercise,index) => $('exercise-select').add(new Option(`${index + 1}. ${exercise.title}`,index)));
-function showExercise() {
-  const exercise = EXERCISES[Number($('exercise-select').value)], example = new Structure(exercise.mode);
-  exercise.ops.forEach(([action,value]) => example.run(action,value));
-  $('exercise-code').textContent = `${exercise.mode === 'stack' ? 'Deque' : 'Queue'}<Integer> ${exercise.mode} = new ArrayDeque<>();\n` + example.history.map(line => line.split(' //')[0]).join('\n');
-  $('question').textContent = exercise.question;
-  $('answer').replaceChildren(new Option('Choose an answer…',''));
-  exercise.choices.forEach(choice => $('answer').add(new Option(choice,choice)));
-  $('feedback').textContent = ''; $('feedback').className = '';
+let current = 0;
+const solved = new Set();
+function choiceContent(choice) {
+  const parts = choice.split(', ');
+  return parts.every(isCard) ? parts.map(part => cardElement(part)) : [choice];
 }
-$('exercise-select').addEventListener('change',showExercise);
-$('answer-form').addEventListener('submit',event => {
-  event.preventDefault();
-  if (!$('answer-form').reportValidity()) return;
-  const exercise = EXERCISES[Number($('exercise-select').value)], correct = $('answer').value === exercise.answer;
+function renderSteps() {
+  $('steps').replaceChildren();
+  EXERCISES.forEach((exercise, index) => {
+    const step = document.createElement('button');
+    step.textContent = index + 1; step.title = exercise.title;
+    step.className = solved.has(index) ? 'done' : '';
+    if (index === current) step.setAttribute('aria-current', 'step');
+    step.setAttribute('aria-pressed', String(index === current));
+    step.addEventListener('click', () => { current = index; showExercise(); });
+    $('steps').append(step);
+  });
+}
+function showExercise() {
+  const exercise = EXERCISES[current], example = new Structure(exercise.mode);
+  exercise.ops.forEach(([action,value]) => example.run(action,value));
+  $('exercise-code').textContent = `${exercise.mode === 'stack' ? 'Deque' : 'Queue'}<String> ${exercise.mode} = new ArrayDeque<>();\n` + example.history.map(line => line.split(' //')[0]).join('\n');
+  $('question').textContent = exercise.question;
+  $('choices').replaceChildren();
+  exercise.choices.forEach(choice => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.setAttribute('aria-label', choice);
+    button.append(...choiceContent(choice));
+    button.addEventListener('click', () => answer(button, choice));
+    $('choices').append(button);
+  });
+  $('feedback').textContent = ''; $('feedback').className = '';
+  $('next').hidden = true;
+  renderSteps();
+}
+function answer(button, choice) {
+  const exercise = EXERCISES[current], correct = choice === exercise.answer;
+  button.className = correct ? 'right' : 'wrong';
   $('feedback').className = correct ? 'correct' : 'incorrect';
-  $('feedback').textContent = `${correct ? 'Correct!' : 'Not quite.'} ${exercise.why}`;
-});
-render(); showExercise(); $('status').textContent = 'Start empty: push a value onto the stack, or switch to the queue.';
+  $('feedback').textContent = `${correct ? 'Correct!' : 'Not quite — try another option.'} ${exercise.why}`;
+  if (!correct) return;
+  solved.add(current);
+  $('choices').querySelectorAll('button').forEach(each => { each.disabled = true; });
+  $('next').textContent = current + 1 < EXERCISES.length ? 'Next question →' : '🎉 All done — start over';
+  $('next').hidden = false; $('next').focus();
+  renderSteps();
+}
+$('next').addEventListener('click', () => { current = (current + 1) % EXERCISES.length; showExercise(); });
+render(); showExercise(); $('status').textContent = 'Start empty: push a card onto the stack, or switch to the queue.';
 </script>
 </body>
 </html>

@@ -9,12 +9,12 @@ const { Structure, EXERCISES } = await import(`data:text/javascript;base64,${Buf
 test('identical insertions produce LIFO and FIFO removal orders', () => {
   for (const mode of ['stack', 'queue']) {
     const state = new Structure(mode);
-    [10, 20, 30].forEach(value => state.run('add', value));
-    assert.deepEqual(state.order(), mode === 'stack' ? [30, 20, 10] : [10, 20, 30]);
-    assert.equal(state.run('peek').result, mode === 'stack' ? 30 : 10);
+    ['A♠', '7♥', 'K♦'].forEach(value => state.run('add', value));
+    assert.deepEqual(state.order(), mode === 'stack' ? ['K♦', '7♥', 'A♠'] : ['A♠', '7♥', 'K♦']);
+    assert.equal(state.run('peek').result, mode === 'stack' ? 'K♦' : 'A♠');
     assert.equal(state.values.length, 3);
     const removed = Array.from({ length: 3 }, () => state.run('remove').result);
-    assert.deepEqual(removed, mode === 'stack' ? [30, 20, 10] : [10, 20, 30]);
+    assert.deepEqual(removed, mode === 'stack' ? ['K♦', '7♥', 'A♠'] : ['A♠', '7♥', 'K♦']);
   }
 });
 
@@ -29,11 +29,11 @@ test('empty operations follow Java ArrayDeque contracts and are recorded', () =>
   }
 });
 
-test('rapid repeated operations preserve duplicates, zero, negatives, and history', () => {
+test('rapid repeated operations preserve duplicate cards and history', () => {
   const state = new Structure('queue');
-  for (let index = 0; index < 100; index++) [0, -3, -3].forEach(value => state.run('add', value));
+  for (let index = 0; index < 100; index++) ['A♠', '7♥', '7♥'].forEach(value => state.run('add', value));
   for (let index = 0; index < 100; index++) {
-    assert.deepEqual([state.run('remove').result, state.run('remove').result, state.run('remove').result], [0, -3, -3]);
+    assert.deepEqual([state.run('remove').result, state.run('remove').result, state.run('remove').result], ['A♠', '7♥', '7♥']);
   }
   assert.equal(state.history.length, 600);
   assert.deepEqual(state.order(), []);
@@ -43,7 +43,7 @@ test('all predefined prediction answers agree with executed operations', () => {
   for (const exercise of EXERCISES) {
     const state = new Structure(exercise.mode);
     exercise.ops.forEach(([action, value]) => state.run(action, value));
-    const actual = exercise.title.includes('remaining values') ? state.order().join(', ') : String(state.run(exercise.question.includes('.peek()') ? 'peek' : 'remove').result);
+    const actual = exercise.title.includes('remaining cards') ? state.order().join(', ') : String(state.run(exercise.question.includes('.peek()') ? 'peek' : 'remove').result);
     assert.equal(actual, exercise.answer, exercise.title);
     assert.equal(exercise.choices.filter(choice => choice === actual).length, 1);
   }
