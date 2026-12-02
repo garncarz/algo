@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f4">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Binary Tree Playground · Algorithms</title>
+<style>
+:root { color-scheme:light; --paper:#f7f8f4; --ink:#17211e; --muted:#58645f; --line:#cbd3cd; --green:#176b52; --green-soft:#d9eee5; --coral:#bf4935; --gold:#d49a25; --gold-soft:#fff0c4; --blue:#356f9b; font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif; }
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; color:var(--ink); background:var(--paper); background-image:linear-gradient(#17211e07 1px,transparent 1px),linear-gradient(90deg,#17211e07 1px,transparent 1px); background-size:28px 28px; line-height:1.5; }
+main { width:min(1500px,calc(100% - 48px)); margin:auto; padding:20px 0; }
+header { border-bottom:1px solid var(--line); padding-bottom:14px; }
+.eyebrow { margin:0; color:var(--green); font-size:11px; font-weight:900; letter-spacing:.08em; }
+a { color:var(--green); } .eyebrow a { color:inherit; text-decoration:none; }
+a:hover { color:var(--coral); text-decoration:underline; }
+h1 { margin:4px 0; font:700 clamp(38px,5vw,48px)/1.05 Georgia,serif; }
+h2 { margin:0; font:700 22px/1.2 Georgia,serif; }
+h3 { margin:0; font-size:12px; letter-spacing:.04em; }
+p { margin:6px 0; } .muted { color:var(--muted); font-size:13px; }
+button,select { min-height:40px; border:1px solid var(--line); border-radius:7px; padding:7px 12px; background:white; color:var(--ink); font:inherit; }
+button { cursor:pointer; font-weight:750; } button:hover:not(:disabled) { border-color:var(--green); background:var(--green-soft); }
+button.primary { border-color:var(--green); background:var(--green); color:white; }
+button.primary:hover:not(:disabled) { background:#105640; } button:disabled { opacity:.48; cursor:not-allowed; }
+:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.setup { display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding:16px 0 12px; }
+.setup label { display:grid; gap:4px; color:var(--muted); font-size:11px; font-weight:850; }
+select { min-width:180px; font-size:14px; font-weight:700; }
+.rule { flex:1 1 260px; margin:0; border-left:3px solid var(--green); padding:5px 10px; color:var(--muted); font-size:13px; }
+.rule strong { color:var(--ink); }
+.workbench { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(400px,1fr); gap:20px; align-items:start; }
+.panel { min-width:0; border-top:2px solid var(--ink); padding-top:11px; }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+.panel-heading span { color:var(--muted); font-size:11px; font-weight:750; }
+.diagram { overflow-x:auto; border:2px solid #d0dbd2; border-radius:10px; background-color:#fff; background-image:radial-gradient(#c8d4cc 1px,transparent 1px); background-size:18px 18px; }
+svg { display:block; width:100%; min-width:500px; height:auto; }
+.edge { stroke:#8c9c93; stroke-width:2; }
+.edge-label { fill:var(--muted); stroke:white; stroke-width:4px; paint-order:stroke; font:12px sans-serif; text-anchor:middle; dominant-baseline:central; }
+.node { cursor:pointer; } .node circle { fill:white; stroke:var(--green); stroke-width:2; }
+.node text { fill:var(--ink); font:700 17px sans-serif; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+.node.visited circle { fill:var(--green-soft); } .node.current circle { fill:var(--gold-soft); stroke:var(--gold); stroke-width:4; }
+.node .selection-ring { fill:none; stroke:var(--coral); stroke-width:2; stroke-dasharray:4 2; pointer-events:none; }
+.node:focus-visible { outline:none; } .node:focus-visible .main-circle { stroke:var(--coral); stroke-width:5; }
+.legend { display:flex; flex-wrap:wrap; gap:8px 15px; margin:8px 0; color:var(--muted); font-size:11px; }
+.legend span { display:inline-flex; align-items:center; gap:5px; }
+.dot { width:11px; height:11px; border:2px solid var(--green); border-radius:50%; background:var(--green-soft); }
+.dot.current { border-color:var(--gold); background:var(--gold-soft); } .dot.selected { border-color:var(--coral); border-style:dashed; background:white; }
+.details { color:var(--muted); font-size:12px; }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 10px; }
+.status { min-height:45px; margin:0; border-left:4px solid var(--gold); padding:10px 12px; background:var(--gold-soft); font-size:14px; font-weight:750; }
+.progress { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:10px 0; }
+.state { min-width:0; border:1px solid var(--line); border-radius:8px; padding:10px; background:white; }
+.state h3 { color:var(--green); } .state p { overflow-wrap:anywhere; }
+.state .hint { margin-bottom:0; color:var(--muted); font-size:11px; }
+details { border-top:1px solid var(--line); padding:10px 0; }
+summary { cursor:pointer; color:var(--green); font-size:13px; font-weight:800; }
+.prediction { border-top:1px solid var(--line); padding:10px 0; }
+.prediction h3 { color:var(--green); font-size:13px; letter-spacing:normal; }
+.actions { margin:8px 0 0; padding-left:22px; color:var(--muted); font-size:12px; }
+.actions li { margin:3px 0; }
+.choices { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.choices button { min-width:42px; }
+.feedback { min-height:20px; font-size:12px; font-weight:750; }
+.correct { color:var(--green); } .incorrect { color:var(--coral); }
+pre { overflow:auto; margin:0; border:1px solid var(--line); padding:10px 0; background:white; color:#24342e; font:12px/1.55 "SFMono-Regular",Consolas,monospace; }
+pre span { display:block; min-height:1.55em; padding:0 12px; white-space:pre; }
+pre span.active { background:var(--gold-soft); box-shadow:inset 4px 0 var(--gold); font-weight:800; }
+.code-note { margin:8px 0; color:var(--muted); font-size:12px; }
+.takeaway { border-top:1px solid var(--line); margin-top:14px; padding-top:10px; color:var(--muted); font-size:12px; }
+@media(max-width:900px) { .workbench { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:560px) { main { width:calc(100% - 26px); padding-top:14px; } .setup label { flex:1 1 140px; } select { min-width:0; width:100%; } .progress { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow"><a href="index.html">ALGORITHMS</a> / BINARY TREES</p>
+  <h1>Binary Tree Playground</h1>
+  <p class="muted">Choose a tree and follow the traversal one visit at a time.</p>
+</header>
+
+<div class="setup">
+  <label for="example">TREE
+    <select id="example"><option value="balanced">Balanced</option><option value="skewed">Skewed</option><option value="missing">Missing children</option><option value="single">Single node</option><option value="empty">Empty tree</option></select>
+  </label>
+  <label for="algorithm">TRAVERSAL
+    <select id="algorithm"><option value="preorder">DFS · Preorder</option><option value="inorder">DFS · Inorder</option><option value="postorder">DFS · Postorder</option><option value="bfs">BFS · Level order</option></select>
+  </label>
+  <p id="rule" class="rule"></p>
+</div>
+
+<div class="workbench">
+  <section class="panel" aria-labelledby="tree-title">
+    <div class="panel-heading"><h2 id="tree-title">Follow the tree</h2><span id="tree-stats"></span></div>
+    <div id="diagram" class="diagram" tabindex="0" role="region" aria-label="Scrollable binary tree diagram"></div>
+    <div class="legend"><span><i class="dot current"></i> Current</span><span><i class="dot"></i> Visited</span><span><i class="dot selected"></i> Selected</span><span>L = left · R = right</span></div>
+    <p id="node-details" class="details"></p>
+
+    <div class="controls">
+      <button id="previous" type="button">← Previous visit</button>
+      <button id="next" class="primary" type="button">Next visit →</button>
+      <button id="reset" type="button">Reset</button>
+      <span id="step-count" class="muted"></span>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div class="progress">
+      <div class="state"><h3>VISITED OUTPUT</h3><p id="output"></p><p class="hint">A node is visited when its value is printed.</p></div>
+      <div class="state"><h3 id="memory-title">CALL STACK</h3><p id="memory"></p><p id="memory-hint" class="hint"></p></div>
+    </div>
+
+    <section class="prediction" aria-labelledby="predict-title">
+      <h3 id="predict-title" tabindex="-1">Predict the next visit</h3>
+      <p class="muted">Which value will be printed next? A correct answer advances to that visit.</p>
+      <div id="predict-choices" class="choices" role="group" aria-label="Predict the next visited node"></div>
+      <p id="predict-feedback" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+    <details>
+      <summary>Look closer: calls and operations</summary>
+      <p class="muted">Use single operations to follow calls, returns and queue changes between visits.</p>
+      <div class="controls"><button id="back" type="button">← Previous operation</button><button id="step" type="button">Next operation →</button><span id="operation-count" class="muted"></span></div>
+      <ol id="actions" class="actions"></ol>
+    </details>
+    <p class="takeaway">A tree is a node with left and right subtrees, or <code>null</code>. The root has no parent; a leaf has no children. Depth here counts nodes: an empty tree has depth 0.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="code-title">
+    <div class="panel-heading"><h2 id="code-title">The same tree in Java</h2><span>Highlighted: current operation</span></div>
+    <p class="code-note">The code builds this example, then runs the selected traversal. The tree itself does not change.</p>
+    <pre id="code" tabindex="0" aria-label="Complete Java example"></pre>
+    <p class="takeaway">Each traversal takes O(n) time. DFS uses O(h) auxiliary call-stack space for tree height h; BFS uses O(w) queue space for maximum width w. Output space is not included.</p>
+  </section>
+</div>
+<noscript><p>Enable JavaScript to explore trees and trace traversals.</p></noscript>
+</main>
+<script>
+// <model>
+const node = (val, left = null, right = null) => ({ val, left, right });
+const TREES = {
+  balanced: node(1, node(2, node(4), node(5)), node(3, node(6), node(7))),
+  skewed: node(1, node(2, node(3, node(4)))),
+  missing: node(1, node(2, null, node(4)), node(3, node(5))),
+  single: node(1),
+  empty: null
+};
+const depth = root => root === null ? 0 : 1 + Math.max(depth(root.left), depth(root.right));
+function nodes(root) {
+  return root === null ? [] : [root, ...nodes(root.left), ...nodes(root.right)];
+}
+const DFS_LINES = {
+  preorder: ['static void preorder(TreeNode node) {', '    if (node == null) return;', '    System.out.println(node.val);', '    preorder(node.left);', '    preorder(node.right);', '}'],
+  inorder: ['static void inorder(TreeNode node) {', '    if (node == null) return;', '    inorder(node.left);', '    System.out.println(node.val);', '    inorder(node.right);', '}'],
+  postorder: ['static void postorder(TreeNode node) {', '    if (node == null) return;', '    postorder(node.left);', '    postorder(node.right);', '    System.out.println(node.val);', '}']
+};
+const BFS_LINES = ['static void bfs(TreeNode root) {', '    if (root == null) return;', '    Queue<TreeNode> queue = new ArrayDeque<>();', '    queue.add(root);', '    while (!queue.isEmpty()) {', '        TreeNode node = queue.remove();', '        System.out.println(node.val);', '        if (node.left != null) queue.add(node.left);', '        if (node.right != null) queue.add(node.right);', '    }', '}'];
+function traversal(root, algorithm) {
+  const events = [], visited = [], stack = [], queue = [];
+  let current = null;
+  const emit = (message, line) => events.push({ message, line, current, visited: [...visited], stack: [...stack], queue: [...queue] });
+  emit('Ready. Choose Next visit to begin.', null);
+  if (algorithm !== 'bfs') {
+    const lines = DFS_LINES[algorithm];
+    function walk(n) {
+      stack.push(n === null ? null : n.val);
+      current = n === null ? null : n.val;
+      emit(`Call ${algorithm}(${n === null ? 'null' : n.val}).`, 0);
+      if (n === null) {
+        emit('The null base case returns without visiting a node.', 1);
+        stack.pop();
+        current = stack.length ? stack[stack.length - 1] : null;
+        emit(stack.length ? 'Return from null to the waiting call.' : 'Return from null; traversal complete.', 1);
+        return;
+      }
+      const visit = () => { current = n.val; visited.push(n.val); emit(`Visit ${n.val}: print its value.`, lines.findIndex(line => line.includes('System.out'))); };
+      const child = side => {
+        current = n.val;
+        emit(`Call the ${side} subtree of ${n.val}; this frame waits.`, lines.findIndex(line => line.includes(`node.${side}`)));
+        walk(n[side]);
+        current = n.val;
+        emit(`Back at ${n.val} after its ${side} subtree.`, lines.findIndex(line => line.includes(`node.${side}`)));
+      };
+      if (algorithm === 'preorder') visit();
+      child('left');
+      if (algorithm === 'inorder') visit();
+      child('right');
+      if (algorithm === 'postorder') visit();
+      stack.pop();
+      current = stack.length ? stack[stack.length - 1] : null;
+      emit(`Return from ${n.val}${stack.length ? ' to the waiting call' : '; traversal complete'}.`, 5);
+    }
+    walk(root);
+  } else {
+    if (root === null) {
+      emit('The root is null, so return without creating a queue.', 1);
+    } else {
+      emit('Create an empty queue.', 2);
+      queue.push(root);
+      emit(`Add root ${root.val} to the back of the queue.`, 3);
+      while (queue.length) {
+        emit('The queue is not empty; enter the loop.', 4);
+        const n = queue.shift();
+        current = n.val;
+        emit(`Remove ${n.val} from the front of the queue.`, 5);
+        visited.push(n.val);
+        emit(`Visit ${n.val}: print its value.`, 6);
+        for (const [side, line] of [['left', 7], ['right', 8]]) {
+          if (n[side] !== null) {
+            queue.push(n[side]);
+            emit(`Add ${side} child ${n[side].val} to the back.`, line);
+          } else {
+            emit(`The ${side} child is null; nothing is added.`, line);
+          }
+        }
+      }
+      current = null;
+      emit('The queue is empty; traversal complete.', 4);
+    }
+  }
+  return events.map(event => ({ ...event, queue: event.queue.map(n => n.val) }));
+}
+function nextVisitIndex(events, index) {
+  const next = events.findIndex((event, i) => i > index && event.visited.length > events[index].visited.length);
+  return next === -1 ? events.length - 1 : next;
+}
+function previousVisitIndex(events, index) {
+  for (let i = index - 1; i > 0; i--) {
+    if (events[i].visited.length > events[i - 1].visited.length) return i;
+  }
+  return 0;
+}
+function javaProgram(root, algorithm) {
+  const lines = [], add = (text, operation = null) => lines.push({ text, operation });
+  if (algorithm === 'bfs') { add('import java.util.ArrayDeque;'); add('import java.util.Queue;'); add(''); }
+  add('class Main {');
+  add('    static class TreeNode {');
+  add('        int val;');
+  add('        TreeNode left, right;');
+  add('        TreeNode(int val) { this.val = val; }');
+  add('    }');
+  add('');
+  add('    public static void main(String[] args) {');
+  for (const n of nodes(root)) add(`        TreeNode n${n.val} = new TreeNode(${n.val});`);
+  for (const n of nodes(root)) {
+    for (const side of ['left', 'right']) {
+      if (n[side] !== null) add(`        n${n.val}.${side} = n${n[side].val};`);
+    }
+  }
+  add(`        TreeNode root = ${root === null ? 'null' : `n${root.val}`};`);
+  add(`        ${algorithm}(root);`, 'start');
+  add('    }');
+  add('');
+  (algorithm === 'bfs' ? BFS_LINES : DFS_LINES[algorithm]).forEach((line, i) => add(`    ${line}`, i));
+  add('}');
+  return lines;
+}
+// </model>
+
+const $ = id => document.getElementById(id);
+let root = TREES.balanced, selected = root, algorithm = 'preorder', events = traversal(root, algorithm), index = 0, actionStart = 0;
+const svgNS = 'http://www.w3.org/2000/svg';
+const RULES = {
+  preorder: '<strong>Preorder:</strong> visit the node, then its left and right subtrees.',
+  inorder: '<strong>Inorder:</strong> visit the left subtree, the node, then the right subtree.',
+  postorder: '<strong>Postorder:</strong> visit both subtrees before the node.',
+  bfs: '<strong>Level order:</strong> visit level by level; a FIFO queue keeps track of what comes next.'
+};
+function svgElement(name, attrs, text) {
+  const element = document.createElementNS(svgNS, name);
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function renderTree() {
+  const event = events[index];
+  const height = Math.max(120, depth(root) * 80 + 20);
+  const svg = svgElement('svg', { viewBox:`0 0 600 ${height}`, role:'group', 'aria-label':'Binary tree; select a node to inspect its references' });
+  if (root === null) {
+    svg.append(svgElement('text', { x:300, y:60, 'text-anchor':'middle', fill:'#58645f' }, 'root = null (empty tree)'));
+  } else {
+    function draw(n, x, y, spread) {
+      for (const [side, direction] of [['left', -1], ['right', 1]]) {
+        const child = n[side];
+        if (child === null) continue;
+        const cx = x + direction * spread, cy = y + 80, length = Math.hypot(cx - x, cy - y);
+        const normal = side === 'left' ? 1 : -1;
+        svg.append(svgElement('line', { x1:x, y1:y, x2:cx, y2:cy, class:'edge' }));
+        svg.append(svgElement('text', { x:(x + cx) / 2 - normal * (cy - y) / length * 18, y:(y + cy) / 2 + normal * (cx - x) / length * 18, class:'edge-label' }, side === 'left' ? 'L' : 'R'));
+        draw(child, cx, cy, spread / 2);
+      }
+      const group = svgElement('g', { class:`node${event.visited.includes(n.val) ? ' visited' : ''}${event.current === n.val ? ' current' : ''}${selected === n ? ' selected' : ''}`, role:'button', tabindex:'0', 'aria-label':`Inspect node ${n.val}`, 'aria-pressed':String(selected === n) });
+      if (selected === n) group.append(svgElement('circle', { cx:x, cy:y, r:28, class:'selection-ring' }));
+      group.append(svgElement('circle', { cx:x, cy:y, r:22, class:'main-circle' }), svgElement('text', { x, y }, String(n.val)));
+      const select = () => { selected = n; renderTree(); renderDetails(); };
+      group.addEventListener('click', select);
+      group.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); $('diagram').querySelector(`[aria-label="Inspect node ${n.val}"]`).focus(); } });
+      svg.append(group);
+    }
+    draw(root, 300, 35, 145);
+  }
+  $('diagram').replaceChildren(svg);
+}
+function renderDetails() {
+  const count = nodes(root).length;
+  $('tree-stats').textContent = `${count} node${count === 1 ? '' : 's'} · depth ${depth(root)}`;
+  if (!selected) { $('node-details').textContent = 'The root is null: this tree is empty.'; return; }
+  const parent = nodes(root).find(n => n.left === selected || n.right === selected);
+  const roles = [selected === root ? 'root' : `${parent.val}'s ${parent.left === selected ? 'left' : 'right'} child`, !selected.left && !selected.right ? 'leaf' : null].filter(Boolean).join(' · ');
+  $('node-details').textContent = `Selected ${selected.val} (${roles}) · left: ${selected.left ? selected.left.val : 'null'} · right: ${selected.right ? selected.right.val : 'null'}. Select another node to inspect it.`;
+}
+function render() {
+  const event = events[index], bfs = algorithm === 'bfs';
+  $('rule').innerHTML = RULES[algorithm];
+  $('status').textContent = event.message;
+  $('step-count').textContent = `${event.visited.length} / ${nodes(root).length} visited`;
+  $('operation-count').textContent = `Operation ${index} / ${events.length - 1}`;
+  $('previous').disabled = index === 0;
+  $('back').disabled = index === 0;
+  $('next').disabled = index === events.length - 1;
+  $('step').disabled = index === events.length - 1;
+  $('next').textContent = event.visited.length === nodes(root).length ? 'Finish traversal →' : 'Next visit →';
+  $('output').textContent = event.visited.length ? event.visited.join(' → ') : 'Nothing visited yet.';
+  $('memory-title').textContent = bfs ? 'QUEUE' : 'CALL STACK';
+  $('memory').textContent = bfs ? (event.queue.length ? `Front → ${event.queue.join(' → ')} ← Back` : 'Empty') : (event.stack.length ? `Bottom → ${event.stack.map(value => value === null ? 'null' : value).join(' → ')} ← Top` : 'Empty');
+  $('memory-hint').textContent = bfs ? 'Remove from the front, add children to the back. The current node has left the queue.' : 'The newest call is on top. Calls below it wait; null calls return without visiting.';
+  $('code').replaceChildren(...javaProgram(root, algorithm).map(line => {
+    const span = document.createElement('span'); span.textContent = line.text;
+    if (line.operation === (event.line === null ? 'start' : event.line)) span.className = 'active';
+    return span;
+  }));
+  $('actions').replaceChildren(...events.slice(actionStart + 1, index + 1).map(item => { const li = document.createElement('li'); li.textContent = item.message; return li; }));
+  const next = events.slice(index + 1).find(item => item.visited.length > event.visited.length);
+  $('predict-choices').replaceChildren();
+  if (next) {
+    for (const n of nodes(root)) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = String(n.val);
+      button.addEventListener('click', () => {
+        const correct = n.val === next.visited[next.visited.length - 1];
+        if (correct) {
+          move(nextVisitIndex(events, index));
+          const replacement = [...$('predict-choices').querySelectorAll('button')].find(choice => choice.textContent === String(n.val));
+          (replacement || $('predict-title')).focus();
+        }
+        $('predict-feedback').className = `feedback ${correct ? 'correct' : 'incorrect'}`;
+        $('predict-feedback').textContent = correct ? `Correct! Visited ${n.val}.` : 'Not quite. Follow the calls or queue and try again.';
+      });
+      $('predict-choices').append(button);
+    }
+  } else {
+    $('predict-choices').textContent = 'There are no more visits.';
+  }
+  renderTree();
+}
+function move(to) {
+  actionStart = to > index ? index : to;
+  index = to;
+  $('predict-feedback').textContent = '';
+  render();
+}
+function restart() {
+  events = traversal(root, algorithm); index = 0; actionStart = 0;
+  $('predict-feedback').textContent = '';
+  renderDetails(); render();
+}
+$('example').addEventListener('change', e => { root = TREES[e.target.value]; selected = root; restart(); });
+$('algorithm').addEventListener('change', e => { algorithm = e.target.value; restart(); });
+$('next').addEventListener('click', () => move(nextVisitIndex(events, index)));
+$('previous').addEventListener('click', () => move(previousVisitIndex(events, index)));
+$('step').addEventListener('click', () => move(Math.min(index + 1, events.length - 1)));
+$('back').addEventListener('click', () => move(Math.max(index - 1, 0)));
+$('reset').addEventListener('click', restart);
+restart();
+</script>
+</body>
+</html>
