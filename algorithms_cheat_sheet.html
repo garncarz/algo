@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Algorithms Cheat Sheet</title>
   <style>
     :root {
@@ -14,77 +15,109 @@
       --line: #cbd3cd;
       --green: #176b52;
       --coral: #bf4935;
+      --blue: #356f9b;
       --shadow: rgba(23, 33, 30, .06);
       font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
+      color: var(--ink);
       background: var(--paper);
       background-image: linear-gradient(rgba(23,33,30,.027) 1px, transparent 1px), linear-gradient(90deg, rgba(23,33,30,.027) 1px, transparent 1px);
       background-size: 28px 28px;
-      color: var(--ink);
       line-height: 1.4;
     }
     a { color: var(--green); text-decoration: none; }
     a:hover, a:focus-visible { color: var(--coral); text-decoration: underline; }
-    .page-shell { max-width: 1160px; margin: 0 auto; padding: 18px 18px 28px; }
+    .page-shell { max-width: 1160px; margin: auto; padding: 18px 18px 28px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
     .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
     .print-button { appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: .7rem 1rem; font: 600 .92rem/1.1 "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 5px 18px var(--shadow); }
     .print-button:hover, .print-button:focus-visible { box-shadow: 0 8px 22px rgba(27,33,30,.12); }
-    .sheet { display: grid; gap: 18px; margin-top: 14px; }
-    .page { background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 var(--shadow); padding: 14px; min-width: 0; }
-    .section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: start; }
-    .column { display: grid; gap: 9px; min-width: 0; align-content: start; }
-    .print-ornament { display: none; }
-    .card { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 4px; padding: 8px; break-inside: avoid; }
-    .sheet-title { margin: 0; border: 0; background: var(--green); color: #fff; text-align: center; font: 700 1.5rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; padding: 12px; }
-    .card h2 { margin: 0 0 5px; font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; color: var(--green); }
-    .card p, .card li { font-size: .82rem; margin: 0; }
-    .card p + p { margin-top: .3em; }
-    ul { margin: .25em 0 0; padding-left: 1.2em; }
-    li + li { margin-top: .15em; }
+    .page { columns: 2; column-gap: 9px; margin-top: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 var(--shadow); }
+    .sheet-title { margin: 0; padding: 12px; background: var(--green); color: #fff; text-align: center; font: 700 1.5rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+    .print-title { display: none; }
+    .sheet-title, .print-title { border-radius: 4px; }
+    .sheet-title, .contents, .section-title { column-span: all; }
+    .print-page, section, .cards { display: contents; }
+    .queue-intro, .pointer-part { display: contents; }
+    .contents { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 9px 0 12px; font-size: .8rem; font-weight: 700; }
+    .section-title { margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; font: 700 1.2rem Georgia, "Times New Roman", serif; scroll-margin-top: 12px; }
+    .card { min-width: 0; margin-bottom: 9px; padding: 8px; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 4px; background: var(--panel); break-inside: avoid; }
+    .card h3 { margin: 0 0 5px; color: var(--green); font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; }
+    .card p, .card li { margin: 0; font-size: .82rem; }
+    .card p + p { margin-top: .35em; }
+    .card ul { margin: .25em 0; padding-left: 1.2em; }
+    .meta { margin: 0 0 5px !important; color: var(--green); font-weight: 700; }
+    .note { color: var(--muted); }
     code, pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
-    code { color: var(--green); font-weight: 600; }
-    pre { margin: .3em 0; border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; font-size: .76rem; line-height: 1.3; white-space: pre-wrap; }
-    .diagram { text-align: center; color: var(--ink); background: #f7f8f4; }
-    .diagram code { color: var(--ink); }
-    .complexity { color: var(--green); font-weight: 700; white-space: nowrap; }
-    .note { color: var(--muted) !important; }
-    table { width: 100%; border-collapse: collapse; font-size: .75rem; line-height: 1.2; }
+    p code, li code, td code { color: var(--green); font-weight: 600; }
+    pre { margin: 5px 0 0; padding: 7px 8px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: .75rem; line-height: 1.35; tab-size: 4; }
+    pre code { color: var(--ink); }
+    pre .keyword { color: var(--blue); font-weight: 600; }
+    pre .type, pre .function { color: var(--green); font-weight: 600; }
+    pre .string { color: var(--coral); }
+    pre .number { color: #946914; }
+    pre .comment { color: var(--muted); }
+    pre .var { color: #2b2d2e; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .75rem; line-height: 1.25; }
     th, td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { font-weight: 700; }
-    td:not(:first-child) { white-space: nowrap; }
-    @media (max-width: 700px) {
-      .topbar { flex-direction: column; align-items: flex-start; }
-      .print-button { width: 100%; }
-      .section-grid { grid-template-columns: 1fr; }
-      .card { overflow-x: auto; }
+    .diagram { margin: 5px 0; }
+    .diagram svg { display: block; width: 100%; max-width: 380px; height: auto; margin: auto; }
+    .diagram line, .diagram path { fill: none; stroke: #176b52; stroke-width: 2; }
+    .diagram circle, .diagram rect { fill: #fff; stroke: #176b52; stroke-width: 2; }
+    .diagram text { fill: #17211e; font: 600 13px "Segoe UI", sans-serif; text-anchor: middle; }
+    .diagram .label { fill: #58645f; font-size: 11px; font-weight: 400; }
+    .diagram figcaption { color: var(--muted); font-size: .73rem; text-align: center; }
+    @media (max-width: 1000px) {
+      .page-shell { padding: 12px; }
+      .page { columns: 1; }
     }
-    @page { size: A4 landscape; margin: 7mm; }
+    @media (max-width: 700px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .print-button { width: 100%; }
+    }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
-      html, body { background: #fff; }
-      .page-shell { max-width: none; margin: 0; padding: 0; }
-      .topbar { display: none; }
-      .sheet { display: block; margin: 0; }
-      .page { height: 188mm; border: 0; border-radius: 0; box-shadow: none; padding: 0; break-inside: avoid; }
-      .page-one { break-after: page; }
-      .section-grid { display: grid; height: 188mm; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; }
-      .column { display: grid; height: 100%; gap: 1mm; align-content: center; }
-      .print-ornament { display: flex; height: 4mm; align-items: center; justify-content: center; }
-      .print-ornament::before, .print-ornament::after { width: 12mm; border-top: .35pt solid var(--line); content: ""; }
-      .print-ornament span { width: 2mm; height: 2mm; margin: 0 2mm; border: .35pt solid var(--green); transform: rotate(45deg); }
-      .card { border-left-width: 3px; border-radius: 3px; padding: 5px 6px; overflow: visible; break-inside: avoid; }
-      .sheet-title { padding: 7px; font-size: 14pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .card h2 { margin-bottom: 3px; font-size: 9pt; letter-spacing: .02em; }
-      .card p, .card li { font-size: 9.5pt; line-height: 1.25; }
-      table { font-size: 8.5pt; line-height: 1.2; }
-      th, td { padding: 2px 3px; }
-      pre { font-size: 8pt; line-height: 1.2; padding: 3px 4px; }
-      .diagram { background: #fff; }
+      html, body { background: #fff; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-shell { max-width: none; padding: 0; }
+      .topbar, .contents, .sheet-title { display: none; }
+      .page { display: block; columns: auto; margin: 0; padding: 0; border: 0; box-shadow: none; }
+      .print-page { display: block; columns: 3; column-gap: 4mm; break-after: page; }
+      .print-page:last-child { break-after: auto; }
+      .print-title { display: block; margin: 0 0 3mm; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 12pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
+      .section-title { column-span: none; margin: 7px 0 4px; font-size: 10pt; break-after: avoid; }
+      .card { display: block; width: auto; margin: 0 1px 2mm 0; padding: 4px; border-left-width: 3px; break-inside: auto; box-decoration-break: clone; }
+      .keep-together { break-inside: avoid; }
+      .queue-card, .pointer-card { margin: 0 1px 2mm 0; padding: 0; border: 0; }
+      .queue-intro { display: block; padding: 4px; border: 1px solid var(--line); border-bottom: 0; border-left: 3px solid var(--green); border-radius: 4px 4px 0 0; break-inside: avoid; break-after: avoid; }
+      .queue-card pre.long-code { display: contents; }
+      .queue-card .code-part { display: block; padding: 4px; border: 1px solid var(--line); border-left: 3px solid var(--green); break-inside: avoid; }
+      .queue-card .code-part:first-child { border-top: 0; border-radius: 0 0 4px 4px; }
+      .queue-card .code-fragment { display: block; padding: 4px; border: 1px solid var(--line); border-radius: 6px; }
+      .queue-card .code-part:first-child::after, .pointer-part:first-child::after { content: "Continued →"; display: block; color: var(--green); font: 700 8pt/1.25 "Segoe UI", sans-serif; text-align: right; }
+      .queue-card .code-part + .code-part { border-radius: 4px; }
+      .queue-card .code-part + .code-part::before { content: "Circular array queue (continued)"; display: block; color: var(--green); font: 700 8.5pt/1.25 "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+      .pointer-part { display: block; padding: 4px; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 4px; break-inside: avoid; }
+      .pointer-part + .pointer-part::before { content: "Slow / fast pointers (continued)"; display: block; color: var(--green); font: 700 8.5pt/1.25 "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+      .card h3 { font-size: 8.5pt; break-after: avoid; }
+      .card p, .card li { font-size: 8pt; line-height: 1.25; break-inside: avoid; }
+      .meta { break-after: avoid; }
+      pre { overflow: visible; font-size: 8pt; line-height: 1.2; padding: 4px; break-inside: avoid; }
+      pre + p { break-before: avoid; }
+      pre.long-code { break-inside: auto; box-decoration-break: clone; }
+      .code-part { display: block; break-inside: avoid; }
+      table { font-size: 7pt; break-inside: avoid; }
+      th, td { padding: 2px; }
+      .diagram { break-inside: avoid; }
+      .diagram svg { max-width: 65mm; }
+      .diagram figcaption { font-size: 7.5pt; }
     }
   </style>
 </head>
@@ -94,214 +127,575 @@
       <div class="eyebrow"><a href="index.html">Algorithms</a> / Cheat Sheet</div>
       <button class="print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
     </header>
+    <main class="page">
+      <h1 class="sheet-title">Algorithms Cheat Sheet</h1>
+      <nav class="contents" aria-label="On this page">
+        <a href="#complexity">Complexity</a><a href="#search">Recursion &amp; search</a><a href="#sorting">Sorting</a><a href="#collections">Stacks, queues &amp; heaps</a><a href="#lists">Linked lists</a><a href="#trees">Trees &amp; BSTs</a>
+      </nav>
 
-    <main class="sheet">
-      <section class="page page-one" aria-label="Algorithms and sorting, page one">
-        <div class="section-grid">
-          <div class="column">
-            <h1 class="card sheet-title">Algorithms Cheat Sheet</h1>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Complexity &amp; growth</h2>
-              <p><strong>Time</strong> counts elementary operations as input size <code>n</code> grows. <strong>Auxiliary space</strong> is extra working memory, including the call stack, excluding input and output.</p>
-              <p><code>O(f(n))</code> is an asymptotic upper bound; <code>Θ(f(n))</code> is tight. Ignore constant factors and lower-order terms.</p>
-              <p class="complexity">1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ</p>
-              <p><strong>Best / worst:</strong> minimum / maximum over inputs of size n. <strong>Average:</strong> expected cost under a stated input distribution; it is not a worst-case guarantee.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Estimating work</h2>
-              <ul>
-                <li>One pass: <span class="complexity">O(n)</span>; independent consecutive passes add, so still <span class="complexity">O(n)</span>.</li>
-                <li>Two nested n-step loops: <span class="complexity">O(n²)</span>; triangular loops sum 1 + … + n = <span class="complexity">Θ(n²)</span>.</li>
-                <li>Halving or doubling each step: <span class="complexity">O(log n)</span>. An n-step loop around that work: <span class="complexity">O(n log n)</span>.</li>
-                <li>For branches use the maximum for worst case; count the actual work per iteration, not just the number of loops.</li>
-              </ul>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>Recursion</h2>
-              <p>Define a <strong>base case</strong>; every call must move toward it. Each unfinished call occupies a stack frame. Iteration usually avoids that call-stack cost.</p>
-              <table aria-label="Example recurrences">
-                <thead><tr><th>Recurrence</th><th>Time</th><th>Stack</th></tr></thead>
-                <tbody>
-                  <tr><td><code>T(n) = T(n−1) + O(1)</code></td><td class="complexity">O(n)</td><td>O(n)</td></tr>
-                  <tr><td><code>T(n) = T(n/2) + O(1)</code></td><td class="complexity">O(log n)</td><td>O(log n)</td></tr>
-                  <tr><td><code>T(n) = 2T(n/2) + O(n)</code></td><td class="complexity">O(n log n)</td><td>O(log n)</td></tr>
-                </tbody>
-              </table>
-              <p>Naive Fibonacci makes two overlapping calls: <span class="complexity">O(2ⁿ)</span> time upper bound, <span class="complexity">O(n)</span> stack; storing results avoids repeated work.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Searching</h2>
-              <p><code>Linear search</code> scans an array or list: best <span class="complexity">O(1)</span>, worst <span class="complexity">O(n)</span>, extra space <span class="complexity">O(1)</span>.</p>
-              <p><code>Binary search</code> requires a sorted, random-access array. Compare the middle; discard the half that cannot contain the target. Best <span class="complexity">O(1)</span>, worst <span class="complexity">O(log n)</span>; iterative space <span class="complexity">O(1)</span>.</p>
-              <p>On a linked list, finding each middle requires traversal: binary search is not logarithmic in time. Scan instead.</p>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>Sorting comparison</h2>
-              <p class="note">Array implementations; time is best / average / worst. Space is auxiliary, including recursion. <code>n</code> items, <code>k</code> possible key values.</p>
-              <table aria-label="Sorting time and auxiliary space complexities">
-                <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th></tr></thead>
-                <tbody>
-                  <tr><td>Bubble*</td><td>n</td><td>n²</td><td>n²</td><td>1</td></tr>
-                  <tr><td>Selection</td><td>n²</td><td>n²</td><td>n²</td><td>1</td></tr>
-                  <tr><td>Insertion</td><td>n</td><td>n²</td><td>n²</td><td>1</td></tr>
-                  <tr><td>Merge</td><td>n log n</td><td>n log n</td><td>n log n</td><td>n</td></tr>
-                  <tr><td>Quick†</td><td>n log n</td><td>n log n</td><td>n²</td><td>log n–n</td></tr>
-                  <tr><td>Counting‡</td><td>n+k</td><td>n+k</td><td>n+k</td><td>n+k</td></tr>
-                </tbody>
-              </table>
-              <p>All entries are <code>O(…)</code>. *Bubble stops after a swap-free pass. †Standard in-place partition with recursive calls: expected <code>O(log n)</code> stack for random pivots, worst <code>O(n)</code>; expected time assumes random pivots or suitable input distribution. ‡Stable version counts a separate temporary output array; keys in a known range.</p>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>How the sorts work</h2>
-              <p><code>Bubble</code> swaps adjacent inversions; largest remaining item moves to the end of each pass.</p>
-              <p><code>Selection</code> finds the minimum of the unsorted suffix and swaps it into place.</p>
-              <p><code>Insertion</code> inserts each item into the sorted prefix by shifting larger items. Good for nearly sorted data.</p>
-              <p><code>Merge</code> splits, sorts halves and merges them; choose from the left on equal keys for stability.</p>
-              <p><code>Quick</code> partitions around a pivot, then sorts both sides. Repeatedly unbalanced partitions cause quadratic time.</p>
-              <p><code>Counting</code> counts each integer key; cumulative counts place records in order without comparisons. Useful when <code>k</code> is small.</p>
-              <pre class="diagram" aria-label="Merge sort example"><code>[4 1 3 2] → [4 1] [3 2]
-→ [1 4] [2 3] → [1 2 3 4]</code></pre>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Properties &amp; list sorting</h2>
-              <p><strong>Stable:</strong> equal keys keep their original order. Standard bubble, insertion and merge are stable; selection and ordinary quicksort are not. Counting can be stable.</p>
-              <p><strong>In-place:</strong> uses constant auxiliary space (some definitions allow a logarithmic stack). Array merge sort is not in-place; standard recursive quicksort uses stack space.</p>
-              <p>For linked lists, merge sort relinks nodes: <span class="complexity">O(n log n)</span> time, <span class="complexity">O(log n)</span> recursive stack (bottom-up: <span class="complexity">O(1)</span> extra). Insertion sort relinks nodes, worst <span class="complexity">O(n²)</span>, extra <span class="complexity">O(1)</span>.</p>
-            </article>
-          </div>
+      <div class="print-page">
+      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 1/4</div>
+      <section aria-labelledby="complexity">
+        <h2 class="section-title" id="complexity">Complexity &amp; counting work</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Growth rates</h3>
+            <p class="meta">1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ</p>
+            <p><strong>O</strong> is an asymptotic upper bound; <strong>Θ</strong> is a tight bound. Drop constants and lower-order terms. Best / worst are over inputs of size n; average depends on an input distribution.</p>
+            <p><strong>Auxiliary space</strong> is extra working memory, including the call stack, excluding input and output. Total memory also includes input and output.</p>
+          </article>
+          <article class="card">
+            <h3>Loop patterns</h3>
+            <table aria-label="Loop complexity patterns">
+              <thead><tr><th>Work</th><th>Time</th></tr></thead>
+              <tbody>
+                <tr><td>Two consecutive n-step passes</td><td>O(n)</td></tr>
+                <tr><td>n steps inside n steps</td><td>O(n²)</td></tr>
+                <tr><td>1 + 2 + … + n steps</td><td>Θ(n²)</td></tr>
+                <tr><td>Double or halve each step</td><td>O(log n)</td></tr>
+                <tr><td>n steps × logarithmic work</td><td>O(n log n)</td></tr>
+              </tbody>
+            </table>
+            <p class="note">Add consecutive work; multiply nested work. For worst-case branches, take the maximum.</p>
+          </article>
         </div>
       </section>
 
-      <section class="page page-two" aria-label="Data structures and trees, page two">
-        <div class="section-grid">
-          <div class="column">
-            <article class="card">
-              <h2>Stacks &amp; queues</h2>
-              <pre class="diagram" aria-label="Stack and queue diagrams"><code>stack: [ A | B | C ] ← push / pop
-                   top
-queue: dequeue ← [ A | B | C ] ← enqueue
-                 front       rear</code></pre>
-              <p><strong>Stack:</strong> LIFO, last in first out; <code>push</code>, <code>pop</code>, <code>peek</code> at top. Used for calls and matching parentheses.</p>
-              <p><strong>Queue:</strong> FIFO, first in first out; <code>enqueue</code> at rear, <code>dequeue</code> / <code>peek</code> at front. Used for level-order traversal.</p>
-              <table aria-label="Stack and queue operation complexities">
-                <thead><tr><th>Implementation</th><th>Insert</th><th>Remove</th><th>Peek</th></tr></thead>
-                <tbody>
-                  <tr><td>Array stack (top at end)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
-                  <tr><td>Linked stack (head)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
-                  <tr><td>Circular array queue</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
-                  <tr><td>Linked queue (head + tail)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
-                </tbody>
-              </table>
-              <p>Fixed arrays can fill; check full / empty. Resizable arrays have amortized <code>O(1)</code> insertion, but a resize costs <code>O(n)</code>. Linked nodes use extra pointer memory.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Circular array queue</h2>
-              <p>Track <code>front</code>, <code>size</code>, capacity <code>c</code>. Next insertion index is <code>(front + size) mod c</code>; after removal set <code>front = (front + 1) mod c</code>. Empty when size = 0; full when size = c. No shifting.</p>
-              <pre class="diagram" aria-label="Circular queue wraparound"><code>indices:  0   1   2   3
-          [C] [ ] [A] [B]
-                   ↑ front → B → C ↻</code></pre>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>Priority queues</h2>
-              <p>Remove the highest-priority item, not necessarily the oldest. Table assumes a min-priority queue; sorted structures put the minimum at the head/end.</p>
-              <table aria-label="Priority queue implementation trade-offs">
-                <thead><tr><th>Implementation</th><th>Insert</th><th>Peek min</th><th>Remove min</th></tr></thead>
-                <tbody>
-                  <tr><td>Unsorted array / list</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
-                  <tr><td>Sorted array</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
-                  <tr><td>Sorted linked list</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
-                  <tr><td>Binary heap (array)</td><td>O(log n)</td><td>O(1)</td><td>O(log n)</td></tr>
-                </tbody>
-              </table>
-              <p>Unsorted array appends and removes by swapping with the last element; heap insert excludes occasional <code>O(n)</code> resizing. Equal-priority order depends on implementation.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Linked list operations</h2>
-              <pre class="diagram" aria-label="Singly and doubly linked list diagrams"><code>singly: head → [A] → [B] → null
-doubly: null ← [A] ⇄ [B] → null
-circular: tail.next → head</code></pre>
-              <p>A singly linked node has <code>next</code>; a doubly linked node also has <code>prev</code>. Circular lists return to the head; stop on returning, not on null.</p>
-              <table aria-label="Linked list operation complexities">
-                <tbody>
-                  <tr><th>Traverse / search / access index</th><td>O(n)</td></tr>
-                  <tr><th>Insert or delete at head</th><td>O(1)</td></tr>
-                  <tr><th>Insert after a known node</th><td>O(1)</td></tr>
-                  <tr><th>Delete after known predecessor</th><td>O(1)</td></tr>
-                  <tr><th>Delete known doubly linked node</th><td>O(1)</td></tr>
-                </tbody>
-              </table>
-              <p>Finding a node or predecessor is <code>O(n)</code>; update head/tail and both links as needed. A tail pointer gives <code>O(1)</code> append. Deleting a singly linked tail still needs its predecessor.</p>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>Pointer patterns</h2>
-              <p><strong>Reverse singly linked list:</strong> save next before changing the link; <code>prev</code> becomes the new head. <span class="complexity">O(n)</span> time, <span class="complexity">O(1)</span> space.</p>
-              <pre><code>prev = null; curr = head
-while curr ≠ null:
-  next = curr.next
-  curr.next = prev
-  prev = curr; curr = next
-head = prev</code></pre>
-              <p><strong>Slow / fast:</strong> move one / two steps. Fast reaching the end finds the middle; meeting detects a cycle. <span class="complexity">O(n)</span> time, <span class="complexity">O(1)</span> space. Guard both fast and fast.next.</p>
-              <p><strong>Merge sorted lists:</strong> repeatedly link the smaller front node; append the remainder. For lengths m and n: <span class="complexity">O(m+n)</span> time, <span class="complexity">O(1)</span> extra iteratively.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Binary trees</h2>
-              <pre class="diagram" aria-label="Binary tree: 4 is root, children 2 and 6; 2 has children 1 and 3"><code>       4  ← root
-      / \
-     2   6
-    / \
-   1   3  ← leaves</code></pre>
-              <p>Each node has at most two children. <strong>Parent</strong> connects to a child; a <strong>leaf</strong> has none; a <strong>subtree</strong> is a node and its descendants. <strong>Depth</strong> is edges from root; <strong>height</strong> is edges on the longest path down to a leaf. Root depth and leaf height are 0.</p>
-            </article>
-          </div>
-          <div class="column">
-            <article class="card">
-              <h2>Tree traversals</h2>
-              <table aria-label="Traversal orders for the illustrated tree">
-                <thead><tr><th>Order</th><th>Rule</th><th>Example</th></tr></thead>
-                <tbody>
-                  <tr><td>Preorder</td><td>node, left, right</td><td>4 2 1 3 6</td></tr>
-                  <tr><td>Inorder</td><td>left, node, right</td><td>1 2 3 4 6</td></tr>
-                  <tr><td>Postorder</td><td>left, right, node</td><td>1 3 2 6 4</td></tr>
-                  <tr><td>Level order</td><td>breadth-first, queue</td><td>4 2 6 1 3</td></tr>
-                </tbody>
-              </table>
-              <p>All visit <code>n</code> nodes in <span class="complexity">O(n)</span> time. Recursive DFS uses <span class="complexity">O(h+1)</span> stack for height h; iterative DFS uses an explicit stack. Level order uses a queue of up to <span class="complexity">O(n)</span> nodes.</p>
-            </article>
-            <span class="print-ornament" aria-hidden="true"><span></span></span>
-            <article class="card">
-              <h2>Binary search trees</h2>
-              <p>For every node: all keys in its left subtree are smaller; all in its right subtree are larger. Reject duplicates or consistently allow equal keys on one side. Inorder visits keys in sorted order.</p>
-              <p><strong>Search / insert:</strong> compare and follow one branch; insert at the missing child. <strong>Delete:</strong> leaf: unlink; one child: replace with child; two children: replace with inorder successor (minimum of right subtree), then remove that successor.</p>
-              <table aria-label="Binary search tree operation complexities">
-                <thead><tr><th>Search / insert / delete</th><th>Height</th><th>Time</th></tr></thead>
-                <tbody>
-                  <tr><td>Balanced tree</td><td>O(log n)</td><td>O(log n)</td></tr>
-                  <tr><td>Degenerate chain</td><td>O(n)</td><td>O(n)</td></tr>
-                </tbody>
-              </table>
-              <p>All three take <code>O(h+1)</code> on a tree of height h. A plain BST does not guarantee balance; sorted insertions can create a chain. A self-balancing BST maintains logarithmic height.</p>
-            </article>
-          </div>
+      <section aria-labelledby="search">
+        <h2 class="section-title" id="search">Recursion &amp; searching</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Recursive sum</h3>
+            <p class="meta">Time O(n) · auxiliary space O(n) call stack</p>
+            <pre><code><span class="keyword">static</span> <span class="type">int</span> <span class="function">sum</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span> <span class="var">n</span>) {
+    <span class="keyword">if</span> (<span class="var">n</span> == <span class="number">0</span>) <span class="keyword">return</span> <span class="number">0</span>;
+    <span class="keyword">return</span> <span class="function">sum</span>(<span class="var">a</span>, <span class="var">n</span> - <span class="number">1</span>) + <span class="var">a</span>[<span class="var">n</span> - <span class="number">1</span>];
+}</code></pre>
+            <p>Call with <code>sum(a, a.length)</code>. Every call must approach a base case. Deep recursion can overflow the stack; integer sums can overflow.</p>
+            <p class="note"><code>T(n)=T(n/2)+O(1)</code> gives O(log n) time and stack; <code>T(n)=2T(n/2)+O(n)</code> gives O(n log n) time and O(log n) stack.</p>
+          </article>
+          <article class="card">
+            <h3>Linear &amp; binary search</h3>
+            <p class="meta">Linear O(n) · binary O(log n) · space O(1)</p>
+            <pre><code><span class="keyword">static</span> <span class="type">int</span> <span class="function">linearSearch</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span> <span class="var">target</span>) {
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="number">0</span>; <span class="var">i</span> &lt; <span class="var">a</span>.<span class="var">length</span>; <span class="var">i</span>++)
+        <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">i</span>] == <span class="var">target</span>) <span class="keyword">return</span> <span class="var">i</span>;
+    <span class="keyword">return</span> -<span class="number">1</span>;
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">int</span> <span class="function">binarySearch</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span> <span class="var">target</span>) {
+    <span class="type">int</span> <span class="var">left</span> = <span class="number">0</span>, <span class="var">right</span> = <span class="var">a</span>.<span class="var">length</span> - <span class="number">1</span>;
+    <span class="keyword">while</span> (<span class="var">left</span> &lt;= <span class="var">right</span>) {
+        <span class="type">int</span> <span class="var">mid</span> = <span class="var">left</span> + (<span class="var">right</span> - <span class="var">left</span>) / <span class="number">2</span>;
+        <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">mid</span>] == <span class="var">target</span>) <span class="keyword">return</span> <span class="var">mid</span>;
+        <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">mid</span>] &lt; <span class="var">target</span>) <span class="var">left</span> = <span class="var">mid</span> + <span class="number">1</span>;
+        <span class="keyword">else</span> <span class="var">right</span> = <span class="var">mid</span> - <span class="number">1</span>;
+    }
+    <span class="keyword">return</span> -<span class="number">1</span>;
+}</code></pre>
+            <p>Binary search requires ascending sorted random-access data; duplicates may return any match. Scan a linked list instead.</p>
+          </article>
         </div>
       </section>
+
+      <section aria-labelledby="sorting">
+        <h2 class="section-title" id="sorting">Sorting arrays</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Comparison</h3>
+            <p class="note">Time and auxiliary space are O(…); n items, k possible integer keys. In-place here means O(1) auxiliary space, including stack.</p>
+            <div class="table-wrap"><table aria-label="Sorting comparison">
+              <thead><tr><th>Sort</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th><th>In-place</th></tr></thead>
+              <tbody>
+                <tr><td>Bubble*</td><td>n</td><td>n²</td><td>n²</td><td>1</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td>Selection</td><td>n²</td><td>n²</td><td>n²</td><td>1</td><td>No</td><td>Yes</td></tr>
+                <tr><td>Insertion</td><td>n</td><td>n²</td><td>n²</td><td>1</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td>Merge</td><td>n log n</td><td>n log n</td><td>n log n</td><td>n</td><td>Yes</td><td>No</td></tr>
+                <tr><td>Quick†</td><td>n log n</td><td>n log n</td><td>n²</td><td>log n–n</td><td>No</td><td>No†</td></tr>
+                <tr><td>Counting‡</td><td>n+k</td><td>n+k</td><td>n+k</td><td>k</td><td>No‡</td><td>No</td></tr>
+              </tbody>
+            </table></div>
+            <p>*Stops after a swap-free pass. †Partition is in-place; recursive stack is O(log n) for balanced partitions, O(n) worst case. Average assumes a suitable input distribution. ‡The integer-only version below does not preserve associated records; stable counting of records needs O(n+k) space.</p>
+            <p><strong>Stable:</strong> equal keys retain their original order. Linked-list merge sort can relink nodes in O(n log n) time with O(log n) recursive stack.</p>
+          </article>
+          <article class="card">
+            <h3>Bubble &amp; selection</h3>
+            <p class="meta">Worst O(n²) time · O(1) space</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">bubbleSort</span>(<span class="type">int</span>[] <span class="var">a</span>) {
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">end</span> = <span class="var">a</span>.<span class="var">length</span> - <span class="number">1</span>;
+         <span class="var">end</span> &gt; <span class="number">0</span>; <span class="var">end</span>--) {
+        <span class="type">boolean</span> <span class="var">swapped</span> = <span class="keyword">false</span>;
+        <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="number">0</span>; <span class="var">i</span> &lt; <span class="var">end</span>; <span class="var">i</span>++) {
+            <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">i</span>] &gt; <span class="var">a</span>[<span class="var">i</span> + <span class="number">1</span>]) {
+                <span class="type">int</span> <span class="var">t</span> = <span class="var">a</span>[<span class="var">i</span>]; <span class="var">a</span>[<span class="var">i</span>] = <span class="var">a</span>[<span class="var">i</span> + <span class="number">1</span>];
+                <span class="var">a</span>[<span class="var">i</span> + <span class="number">1</span>] = <span class="var">t</span>;
+                <span class="var">swapped</span> = <span class="keyword">true</span>;
+            }
+        }
+        <span class="keyword">if</span> (!<span class="var">swapped</span>) <span class="var">break</span>;
+    }
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">selectionSort</span>(<span class="type">int</span>[] <span class="var">a</span>) {
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="number">0</span>; <span class="var">i</span> &lt; <span class="var">a</span>.<span class="var">length</span>; <span class="var">i</span>++) {
+        <span class="type">int</span> <span class="var">min</span> = <span class="var">i</span>;
+        <span class="keyword">for</span> (<span class="type">int</span> <span class="var">j</span> = <span class="var">i</span> + <span class="number">1</span>; <span class="var">j</span> &lt; <span class="var">a</span>.<span class="var">length</span>; <span class="var">j</span>++)
+            <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">j</span>] &lt; <span class="var">a</span>[<span class="var">min</span>]) <span class="var">min</span> = <span class="var">j</span>;
+        <span class="type">int</span> <span class="var">t</span> = <span class="var">a</span>[<span class="var">i</span>]; <span class="var">a</span>[<span class="var">i</span>] = <span class="var">a</span>[<span class="var">min</span>]; <span class="var">a</span>[<span class="var">min</span>] = <span class="var">t</span>;
+    }
+}</code></pre>
+          </article>
+          <article class="card">
+            <h3>Insertion &amp; counting</h3>
+            <p class="meta">Insertion O(n²) worst, O(1) space · counting O(n+k) time, O(k) space</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">insertionSort</span>(<span class="type">int</span>[] <span class="var">a</span>) {
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="number">1</span>; <span class="var">i</span> &lt; <span class="var">a</span>.<span class="var">length</span>; <span class="var">i</span>++) {
+        <span class="type">int</span> <span class="var">value</span> = <span class="var">a</span>[<span class="var">i</span>], <span class="var">j</span> = <span class="var">i</span> - <span class="number">1</span>;
+        <span class="keyword">while</span> (<span class="var">j</span> &gt;= <span class="number">0</span> &amp;&amp; <span class="var">a</span>[<span class="var">j</span>] &gt; <span class="var">value</span>) {
+            <span class="var">a</span>[<span class="var">j</span> + <span class="number">1</span>] = <span class="var">a</span>[<span class="var">j</span>];
+            <span class="var">j</span>--;
+        }
+        <span class="var">a</span>[<span class="var">j</span> + <span class="number">1</span>] = <span class="var">value</span>;
+    }
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">countingSort</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span> <span class="var">k</span>) {
+    <span class="type">int</span>[] <span class="var">count</span> = <span class="keyword">new</span> <span class="type">int</span>[<span class="var">k</span>];
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">value</span> : <span class="var">a</span>) <span class="var">count</span>[<span class="var">value</span>]++;
+    <span class="type">int</span> <span class="var">i</span> = <span class="number">0</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">value</span> = <span class="number">0</span>; <span class="var">value</span> &lt; <span class="var">k</span>; <span class="var">value</span>++)
+        <span class="keyword">while</span> (<span class="var">count</span>[<span class="var">value</span>]-- &gt; <span class="number">0</span>)
+            <span class="var">a</span>[<span class="var">i</span>++] = <span class="var">value</span>;
+}</code></pre>
+            <p>Counting requires keys in <code>0..k-1</code>; use only when the range is practical.</p>
+          </article>
+        </div>
+      </section>
+      </div>
+
+      <div class="print-page">
+      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 2/4</div>
+      <section aria-labelledby="sorting">
+        <div class="cards">
+          <article class="card">
+            <h3>Merge sort</h3>
+            <p class="meta">O(n log n) time · O(n) space including stack</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">mergeSort</span>(<span class="type">int</span>[] <span class="var">a</span>) {
+    <span class="function">mergeSort</span>(<span class="var">a</span>, <span class="keyword">new</span> <span class="type">int</span>[<span class="var">a</span>.<span class="var">length</span>],
+              <span class="number">0</span>, <span class="var">a</span>.<span class="var">length</span>);
+}
+
+<span class="keyword">static</span> <span class="keyword">void</span> <span class="function">mergeSort</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span>[] <span class="var">tmp</span>,
+                      <span class="type">int</span> <span class="var">lo</span>, <span class="type">int</span> <span class="var">hi</span>) {
+    <span class="keyword">if</span> (<span class="var">hi</span> - <span class="var">lo</span> &lt;= <span class="number">1</span>) <span class="keyword">return</span>;
+    <span class="type">int</span> <span class="var">mid</span> = <span class="var">lo</span> + (<span class="var">hi</span> - <span class="var">lo</span>) / <span class="number">2</span>;
+    <span class="function">mergeSort</span>(<span class="var">a</span>, <span class="var">tmp</span>, <span class="var">lo</span>, <span class="var">mid</span>);
+    <span class="function">mergeSort</span>(<span class="var">a</span>, <span class="var">tmp</span>, <span class="var">mid</span>, <span class="var">hi</span>);
+    <span class="type">int</span> <span class="var">left</span> = <span class="var">lo</span>, <span class="var">right</span> = <span class="var">mid</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="var">lo</span>; <span class="var">i</span> &lt; <span class="var">hi</span>; <span class="var">i</span>++) {
+        <span class="keyword">if</span> (<span class="var">right</span> == <span class="var">hi</span> ||
+            (<span class="var">left</span> &lt; <span class="var">mid</span> &amp;&amp; <span class="var">a</span>[<span class="var">left</span>] &lt;= <span class="var">a</span>[<span class="var">right</span>]))
+            <span class="var">tmp</span>[<span class="var">i</span>] = <span class="var">a</span>[<span class="var">left</span>++];
+        <span class="keyword">else</span> <span class="var">tmp</span>[<span class="var">i</span>] = <span class="var">a</span>[<span class="var">right</span>++];
+    }
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="var">lo</span>; <span class="var">i</span> &lt; <span class="var">hi</span>; <span class="var">i</span>++) <span class="var">a</span>[<span class="var">i</span>] = <span class="var">tmp</span>[<span class="var">i</span>];
+}</code></pre>
+            <p>Ranges are half-open <code>[lo, hi)</code>; taking the left item on ties preserves stability.</p>
+          </article>
+          <article class="card">
+            <h3>Quick sort</h3>
+            <p class="meta">Average O(n log n), worst O(n²) · stack O(log n)–O(n)</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">quickSort</span>(<span class="type">int</span>[] <span class="var">a</span>, <span class="type">int</span> <span class="var">lo</span>, <span class="type">int</span> <span class="var">hi</span>) {
+    <span class="keyword">if</span> (<span class="var">lo</span> &gt;= <span class="var">hi</span>) <span class="keyword">return</span>;
+    <span class="type">int</span> <span class="var">pivot</span> = <span class="var">a</span>[<span class="var">hi</span>], <span class="var">boundary</span> = <span class="var">lo</span>;
+    <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="var">lo</span>; <span class="var">i</span> &lt; <span class="var">hi</span>; <span class="var">i</span>++) {
+        <span class="keyword">if</span> (<span class="var">a</span>[<span class="var">i</span>] &lt; <span class="var">pivot</span>) {
+            <span class="type">int</span> <span class="var">t</span> = <span class="var">a</span>[<span class="var">i</span>]; <span class="var">a</span>[<span class="var">i</span>] = <span class="var">a</span>[<span class="var">boundary</span>];
+            <span class="var">a</span>[<span class="var">boundary</span>++] = <span class="var">t</span>;
+        }
+    }
+    <span class="type">int</span> <span class="var">t</span> = <span class="var">a</span>[<span class="var">boundary</span>]; <span class="var">a</span>[<span class="var">boundary</span>] = <span class="var">a</span>[<span class="var">hi</span>];
+    <span class="var">a</span>[<span class="var">hi</span>] = <span class="var">t</span>;
+    <span class="function">quickSort</span>(<span class="var">a</span>, <span class="var">lo</span>, <span class="var">boundary</span> - <span class="number">1</span>);
+    <span class="function">quickSort</span>(<span class="var">a</span>, <span class="var">boundary</span> + <span class="number">1</span>, <span class="var">hi</span>);
+}</code></pre>
+            <p>Call <code>quickSort(a, 0, a.length - 1)</code>. A fixed last pivot degenerates on sorted or all-equal input.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="collections">
+        <h2 class="section-title" id="collections">Stacks, queues &amp; heaps</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Stack &amp; queue with ArrayDeque</h3>
+            <p class="meta">Amortized O(1) per end operation · O(n) stored elements</p>
+            <figure class="diagram">
+              <svg viewBox="0 0 380 92" role="img" aria-label="Stack: push and pop at the top. Queue: add at the rear and remove at the front.">
+                <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7 Z" style="fill:#176b52;stroke:none"/></marker></defs>
+                <text x="43" y="24">Stack</text><rect x="91" y="7" width="48" height="25"/><rect x="139" y="7" width="48" height="25"/><rect x="187" y="7" width="48" height="25"/>
+                <text x="115" y="24">A</text><text x="163" y="24">B</text><text x="211" y="24">C</text><line x1="287" y1="19" x2="240" y2="19" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text class="label" x="331" y="23">push / pop</text>
+                <text x="43" y="73">Queue</text><rect x="91" y="56" width="48" height="25"/><rect x="139" y="56" width="48" height="25"/><rect x="187" y="56" width="48" height="25"/>
+                <text x="115" y="73">A</text><text x="163" y="73">B</text><text x="211" y="73">C</text><line x1="90" y1="69" x2="67" y2="69" marker-end="url(#arrow)"/><line x1="287" y1="69" x2="240" y2="69" marker-end="url(#arrow)"/><text class="label" x="330" y="73">add rear</text>
+              </svg>
+              <figcaption>Stack: LIFO (C first). Queue: FIFO (A first).</figcaption>
+            </figure>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">dequeExample</span>() {
+    <span class="type">Deque</span>&lt;<span class="type">Integer</span>&gt; <span class="var">stack</span> = <span class="keyword">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+    <span class="var">stack</span>.push(<span class="number">3</span>);                <span class="comment">// top</span>
+    <span class="type">int</span> <span class="var">top</span> = <span class="var">stack</span>.peek();
+    <span class="type">int</span> <span class="var">popped</span> = <span class="var">stack</span>.pop();
+
+    <span class="type">Queue</span>&lt;<span class="type">Integer</span>&gt; <span class="var">queue</span> = <span class="keyword">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+    <span class="var">queue</span>.offer(<span class="number">3</span>);               <span class="comment">// rear</span>
+    <span class="type">Integer</span> <span class="var">front</span> = <span class="var">queue</span>.peek();
+    <span class="type">Integer</span> <span class="var">removed</span> = <span class="var">queue</span>.poll();
+}</code></pre>
+            <p><code>peek</code> / <code>poll</code> return null when empty; <code>pop</code> throws. ArrayDeque does not allow null. Resizing can cost O(n).</p>
+          </article>
+          <article class="card queue-card">
+            <div class="queue-intro">
+            <h3>Circular array queue</h3>
+            <p class="meta">O(1) per operation · O(capacity) storage</p>
+            <figure class="diagram">
+              <svg viewBox="0 0 380 72" role="img" aria-label="Circular queue indices 0 to 3 contain C, empty, A, B; front is index 2 and next insertion is index 1.">
+                <text class="label" x="65" y="13">0</text><text class="label" x="135" y="13">1</text><text class="label" x="205" y="13">2</text><text class="label" x="275" y="13">3</text>
+                <rect x="35" y="19" width="60" height="28"/><rect x="105" y="19" width="60" height="28"/><rect x="175" y="19" width="60" height="28"/><rect x="245" y="19" width="60" height="28"/>
+                <text x="65" y="38">C</text><text x="205" y="38">A</text><text x="275" y="38">B</text><text class="label" x="205" y="64">front</text><text class="label" x="135" y="64">next insert</text>
+              </svg>
+              <figcaption>Removal order A, B, C; indices wrap around.</figcaption>
+            </figure>
+            </div>
+            <pre class="long-code"><code><span class="code-part"><span class="code-fragment"><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">IntQueue</span> {
+    <span class="keyword">private</span> <span class="var">final</span> <span class="type">int</span>[] <span class="var">data</span>;
+    <span class="keyword">private</span> <span class="type">int</span> <span class="var">front</span>, <span class="var">size</span>;
+    <span class="type">IntQueue</span>(<span class="type">int</span> <span class="var">capacity</span>) {
+        <span class="keyword">if</span> (<span class="var">capacity</span> &lt;= <span class="number">0</span>)
+            <span class="keyword">throw</span> <span class="keyword">new</span>
+                <span class="type">IllegalArgumentException</span>();
+        <span class="var">data</span> = <span class="keyword">new</span> <span class="type">int</span>[<span class="var">capacity</span>];
+    }
+</span></span><span class="code-part"><span class="code-fragment">    <span class="keyword">void</span> <span class="function">offer</span>(<span class="type">int</span> <span class="var">value</span>) {
+        <span class="keyword">if</span> (<span class="var">size</span> == <span class="var">data</span>.<span class="var">length</span>)
+            <span class="keyword">throw</span> <span class="keyword">new</span>
+                <span class="type">IllegalStateException</span>(<span class="string">"full"</span>);
+        <span class="type">int</span> <span class="var">rear</span> = (<span class="var">front</span> + <span class="var">size</span>) % <span class="var">data</span>.<span class="var">length</span>;
+        <span class="var">data</span>[<span class="var">rear</span>] = <span class="var">value</span>;
+        <span class="var">size</span>++;
+    }
+    <span class="type">int</span> <span class="function">poll</span>() {
+        <span class="keyword">if</span> (<span class="var">size</span> == <span class="number">0</span>)
+            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="type">NoSuchElementException</span>();
+        <span class="type">int</span> <span class="var">value</span> = <span class="var">data</span>[<span class="var">front</span>];
+        <span class="var">front</span> = (<span class="var">front</span> + <span class="number">1</span>) % <span class="var">data</span>.<span class="var">length</span>;
+        <span class="var">size</span>--;
+        <span class="keyword">return</span> <span class="var">value</span>;
+    }
+}</span></span></code></pre>
+          </article>
+          <article class="card">
+            <h3>Priority queue &amp; binary heap</h3>
+            <p class="meta">Offer / poll O(log n) · peek O(1) · O(n) storage</p>
+            <figure class="diagram">
+              <svg viewBox="0 0 300 130" role="img" aria-label="Min heap with root 2, children 4 and 6, and children 7 and 9 under 4.">
+                <line x1="150" y1="24" x2="85" y2="65"/><line x1="150" y1="24" x2="215" y2="65"/><line x1="85" y1="65" x2="48" y2="108"/><line x1="85" y1="65" x2="122" y2="108"/>
+                <circle cx="150" cy="24" r="15"/><circle cx="85" cy="65" r="15"/><circle cx="215" cy="65" r="15"/><circle cx="48" cy="108" r="15"/><circle cx="122" cy="108" r="15"/>
+                <text x="150" y="29">2</text><text x="85" y="70">4</text><text x="215" y="70">6</text><text x="48" y="113">7</text><text x="122" y="113">9</text>
+              </svg>
+              <figcaption>Min heap: parent ≤ children; array [2, 4, 6, 7, 9].</figcaption>
+            </figure>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">priorityQueueExample</span>() {
+    <span class="type">PriorityQueue</span>&lt;<span class="type">Integer</span>&gt; <span class="var">min</span> =
+        <span class="keyword">new</span> <span class="type">PriorityQueue</span>&lt;&gt;();
+    <span class="var">min</span>.offer(<span class="number">6</span>);
+    <span class="var">min</span>.offer(<span class="number">2</span>);
+    <span class="type">Integer</span> <span class="var">smallest</span> = <span class="var">min</span>.peek();
+    <span class="type">Integer</span> <span class="var">removed</span> = <span class="var">min</span>.poll();
+    <span class="type">PriorityQueue</span>&lt;<span class="type">Integer</span>&gt; <span class="var">max</span> =
+        <span class="keyword">new</span> <span class="type">PriorityQueue</span>&lt;&gt;(
+            <span class="type">Comparator</span>.reverseOrder());
+}</code></pre>
+            <p>For index <code>i</code>: parent <code>(i-1)/2</code> (i &gt; 0), children <code>2*i+1</code>, <code>2*i+2</code>. A heap is not fully sorted; equal priorities need not be FIFO. Resizing may cost O(n).</p>
+          </article>
+        </div>
+      </section>
+
+      </div>
+      <div class="print-page">
+      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 3/4</div>
+      <section aria-labelledby="lists">
+        <h2 class="section-title" id="lists">Linked lists &amp; pointers</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>List nodes &amp; links</h3>
+            <p class="meta">Head insertion O(1) · search O(n) · O(1) auxiliary space</p>
+            <figure class="diagram">
+              <svg viewBox="0 0 380 116" role="img" aria-label="Singly linked list A to B to null, and doubly linked list A and B linked in both directions.">
+                <text class="label" x="35" y="26">head</text><line x1="58" y1="22" x2="84" y2="22" marker-end="url(#arrow)"/><rect x="90" y="8" width="48" height="28"/><text x="114" y="27">A</text><line x1="138" y1="22" x2="180" y2="22" marker-end="url(#arrow)"/><rect x="186" y="8" width="48" height="28"/><text x="210" y="27">B</text><line x1="234" y1="22" x2="270" y2="22" marker-end="url(#arrow)"/><text class="label" x="300" y="26">null</text>
+                <text class="label" x="35" y="82">null</text><line x1="90" y1="78" x2="58" y2="78" marker-end="url(#arrow)"/><rect x="90" y="64" width="48" height="28"/><text x="114" y="83">A</text><line x1="138" y1="72" x2="180" y2="72" marker-end="url(#arrow)"/><line x1="186" y1="84" x2="144" y2="84" marker-end="url(#arrow)"/><rect x="186" y="64" width="48" height="28"/><text x="210" y="83">B</text><line x1="234" y1="78" x2="270" y2="78" marker-end="url(#arrow)"/><text class="label" x="300" y="82">null</text>
+              </svg>
+              <figcaption>Singly linked (next); doubly linked (next and prev).</figcaption>
+            </figure>
+            <pre><code><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">ListNode</span> {
+    <span class="type">int</span> <span class="var">value</span>;
+    <span class="type">ListNode</span> <span class="var">next</span>;
+    <span class="type">ListNode</span>(<span class="type">int</span> <span class="var">value</span>) { <span class="keyword">this</span>.<span class="var">value</span> = <span class="var">value</span>; }
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">insertHead</span>(<span class="type">ListNode</span> <span class="var">head</span>,
+                           <span class="type">int</span> <span class="var">value</span>) {
+    <span class="type">ListNode</span> <span class="var">node</span> = <span class="keyword">new</span> <span class="type">ListNode</span>(<span class="var">value</span>);
+    <span class="var">node</span>.<span class="var">next</span> = <span class="var">head</span>;
+    <span class="keyword">return</span> <span class="var">node</span>;
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">deleteFirst</span>(<span class="type">ListNode</span> <span class="var">head</span>,
+                            <span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">if</span> (<span class="var">head</span> == <span class="keyword">null</span>) <span class="keyword">return</span> <span class="keyword">null</span>;
+    <span class="keyword">if</span> (<span class="var">head</span>.<span class="var">value</span> == <span class="var">value</span>) <span class="keyword">return</span> <span class="var">head</span>.<span class="var">next</span>;
+    <span class="type">ListNode</span> <span class="var">curr</span> = <span class="var">head</span>;
+    <span class="keyword">while</span> (<span class="var">curr</span>.<span class="var">next</span> != <span class="keyword">null</span> &amp;&amp;
+           <span class="var">curr</span>.<span class="var">next</span>.<span class="var">value</span> != <span class="var">value</span>)
+        <span class="var">curr</span> = <span class="var">curr</span>.<span class="var">next</span>;
+    <span class="keyword">if</span> (<span class="var">curr</span>.<span class="var">next</span> != <span class="keyword">null</span>)
+        <span class="var">curr</span>.<span class="var">next</span> = <span class="var">curr</span>.<span class="var">next</span>.<span class="var">next</span>;
+    <span class="keyword">return</span> <span class="var">head</span>;
+}</code></pre>
+            <p>Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.</p>
+          </article>
+          <article class="card">
+            <h3>Reverse &amp; merge sorted lists</h3>
+            <p class="meta">Reverse O(n) · merge O(m+n) · O(1) auxiliary space</p>
+            <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">reverse</span>(<span class="type">ListNode</span> <span class="var">head</span>) {
+    <span class="type">ListNode</span> <span class="var">prev</span> = <span class="keyword">null</span>, <span class="var">curr</span> = <span class="var">head</span>;
+    <span class="keyword">while</span> (<span class="var">curr</span> != <span class="keyword">null</span>) {
+        <span class="type">ListNode</span> <span class="var">next</span> = <span class="var">curr</span>.<span class="var">next</span>;
+        <span class="var">curr</span>.<span class="var">next</span> = <span class="var">prev</span>;
+        <span class="var">prev</span> = <span class="var">curr</span>;
+        <span class="var">curr</span> = <span class="var">next</span>;
+    }
+    <span class="keyword">return</span> <span class="var">prev</span>;
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">mergeLists</span>(<span class="type">ListNode</span> <span class="var">a</span>,
+                           <span class="type">ListNode</span> <span class="var">b</span>) {
+    <span class="type">ListNode</span> <span class="var">dummy</span> = <span class="keyword">new</span> <span class="type">ListNode</span>(<span class="number">0</span>);
+    <span class="type">ListNode</span> <span class="var">tail</span> = <span class="var">dummy</span>;
+    <span class="keyword">while</span> (<span class="var">a</span> != <span class="keyword">null</span> &amp;&amp; <span class="var">b</span> != <span class="keyword">null</span>) {
+        <span class="keyword">if</span> (<span class="var">a</span>.<span class="var">value</span> &lt;= <span class="var">b</span>.<span class="var">value</span>) {
+            <span class="var">tail</span>.<span class="var">next</span> = <span class="var">a</span>;
+            <span class="var">a</span> = <span class="var">a</span>.<span class="var">next</span>;
+        } <span class="keyword">else</span> {
+            <span class="var">tail</span>.<span class="var">next</span> = <span class="var">b</span>;
+            <span class="var">b</span> = <span class="var">b</span>.<span class="var">next</span>;
+        }
+        <span class="var">tail</span> = <span class="var">tail</span>.<span class="var">next</span>;
+    }
+    <span class="var">tail</span>.<span class="var">next</span> = (<span class="var">a</span> != <span class="keyword">null</span>) ? <span class="var">a</span> : <span class="var">b</span>;
+    <span class="keyword">return</span> <span class="var">dummy</span>.<span class="var">next</span>;
+}</code></pre>
+            <p>Merge relinks two disjoint, acyclic lists; their original links change.</p>
+          </article>
+          <article class="card pointer-card">
+            <div class="pointer-part">
+            <h3>Slow / fast pointers</h3>
+            <p class="meta">O(n) time · O(1) auxiliary space</p>
+            <figure class="diagram">
+              <svg viewBox="0 0 380 70" role="img" aria-label="Starting at A, slow moves one link to B while fast moves two links to C.">
+                <rect x="30" y="8" width="48" height="28"/><rect x="150" y="8" width="48" height="28"/><rect x="270" y="8" width="48" height="28"/>
+                <text x="54" y="27">A</text><text x="174" y="27">B</text><text x="294" y="27">C</text><line x1="78" y1="22" x2="144" y2="22" marker-end="url(#arrow)"/><line x1="198" y1="22" x2="264" y2="22" marker-end="url(#arrow)"/>
+                <text class="label" x="54" y="56">start</text><text class="label" x="174" y="56">slow: 1 step</text><text class="label" x="294" y="56">fast: 2 steps</text>
+              </svg>
+            </figure>
+            <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">middle</span>(<span class="type">ListNode</span> <span class="var">head</span>) {
+    <span class="type">ListNode</span> <span class="var">slow</span> = <span class="var">head</span>, <span class="var">fast</span> = <span class="var">head</span>;
+    <span class="keyword">while</span> (<span class="var">fast</span> != <span class="keyword">null</span> &amp;&amp; <span class="var">fast</span>.<span class="var">next</span> != <span class="keyword">null</span>) {
+        <span class="var">slow</span> = <span class="var">slow</span>.<span class="var">next</span>;
+        <span class="var">fast</span> = <span class="var">fast</span>.<span class="var">next</span>.<span class="var">next</span>;
+    }
+    <span class="keyword">return</span> <span class="var">slow</span>;
+}</code></pre>
+            </div>
+            <div class="pointer-part">
+            <pre><code><span class="keyword">static</span> <span class="type">boolean</span> <span class="function">hasCycle</span>(<span class="type">ListNode</span> <span class="var">head</span>) {
+    <span class="type">ListNode</span> <span class="var">slow</span> = <span class="var">head</span>, <span class="var">fast</span> = <span class="var">head</span>;
+    <span class="keyword">while</span> (<span class="var">fast</span> != <span class="keyword">null</span> &amp;&amp; <span class="var">fast</span>.<span class="var">next</span> != <span class="keyword">null</span>) {
+        <span class="var">slow</span> = <span class="var">slow</span>.<span class="var">next</span>;
+        <span class="var">fast</span> = <span class="var">fast</span>.<span class="var">next</span>.<span class="var">next</span>;
+        <span class="keyword">if</span> (<span class="var">slow</span> == <span class="var">fast</span>) <span class="keyword">return</span> <span class="keyword">true</span>;
+    }
+    <span class="keyword">return</span> <span class="keyword">false</span>;
+}</code></pre>
+            <p><code>middle</code> expects an acyclic list and returns the second middle for even lengths, or null for empty. In a circular list stop on returning to the head, not on null.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="trees">
+        <h2 class="section-title" id="trees">Binary trees &amp; binary search trees</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Tree node &amp; traversal orders</h3>
+            <figure class="diagram">
+              <svg viewBox="0 0 300 130" role="img" aria-label="Binary search tree with root 4, children 2 and 6, and children 1 and 3 under 2.">
+                <line x1="150" y1="24" x2="85" y2="65"/><line x1="150" y1="24" x2="215" y2="65"/><line x1="85" y1="65" x2="48" y2="108"/><line x1="85" y1="65" x2="122" y2="108"/>
+                <circle cx="150" cy="24" r="15"/><circle cx="85" cy="65" r="15"/><circle cx="215" cy="65" r="15"/><circle cx="48" cy="108" r="15"/><circle cx="122" cy="108" r="15"/>
+                <text x="150" y="29">4</text><text x="85" y="70">2</text><text x="215" y="70">6</text><text x="48" y="113">1</text><text x="122" y="113">3</text>
+              </svg>
+              <figcaption>Root 4; leaves 1, 3, 6. Height = 2 edges.</figcaption>
+            </figure>
+            <pre><code><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">TreeNode</span> {
+    <span class="type">int</span> <span class="var">value</span>;
+    <span class="type">TreeNode</span> <span class="var">left</span>, <span class="var">right</span>;
+    <span class="type">TreeNode</span>(<span class="type">int</span> <span class="var">value</span>) { <span class="keyword">this</span>.<span class="var">value</span> = <span class="var">value</span>; }
+}</code></pre>
+            <table aria-label="Traversal orders for the tree above">
+              <thead><tr><th>Order</th><th>Visit rule</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Preorder</td><td>node, left, right</td><td>4 2 1 3 6</td></tr>
+                <tr><td>Inorder</td><td>left, node, right</td><td>1 2 3 4 6</td></tr>
+                <tr><td>Postorder</td><td>left, right, node</td><td>1 3 2 6 4</td></tr>
+                <tr><td>Level order</td><td>breadth-first</td><td>4 2 6 1 3</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card">
+            <h3>Depth-first: preorder</h3>
+            <p class="meta">O(n) time · O(h+1) stack · output O(n)</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">preorder</span>(<span class="type">TreeNode</span> <span class="var">node</span>,
+                     <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; <span class="var">out</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span>;
+    <span class="var">out</span>.add(<span class="var">node</span>.<span class="var">value</span>);
+    <span class="function">preorder</span>(<span class="var">node</span>.<span class="var">left</span>, <span class="var">out</span>);
+    <span class="function">preorder</span>(<span class="var">node</span>.<span class="var">right</span>, <span class="var">out</span>);
+}</code></pre>
+          </article>
+        </div>
+      </section>
+      </div>
+
+      <div class="print-page">
+      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 4/4</div>
+      <section aria-labelledby="trees">
+        <div class="cards">
+          <article class="card">
+            <h3>Depth-first: inorder &amp; postorder</h3>
+            <p class="meta">O(n) time · O(h+1) stack · output O(n)</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">inorder</span>(<span class="type">TreeNode</span> <span class="var">node</span>,
+                    <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; <span class="var">out</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span>;
+    <span class="function">inorder</span>(<span class="var">node</span>.<span class="var">left</span>, <span class="var">out</span>);
+    <span class="var">out</span>.add(<span class="var">node</span>.<span class="var">value</span>);
+    <span class="function">inorder</span>(<span class="var">node</span>.<span class="var">right</span>, <span class="var">out</span>);
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">postorder</span>(<span class="type">TreeNode</span> <span class="var">node</span>,
+                      <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; <span class="var">out</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span>;
+    <span class="function">postorder</span>(<span class="var">node</span>.<span class="var">left</span>, <span class="var">out</span>);
+    <span class="function">postorder</span>(<span class="var">node</span>.<span class="var">right</span>, <span class="var">out</span>);
+    <span class="var">out</span>.add(<span class="var">node</span>.<span class="var">value</span>);
+}</code></pre>
+            <p>Call with an empty <code>new ArrayList&lt;&gt;()</code>. Height h counts edges; the stack can be O(n) for a chain.</p>
+          </article>
+          <article class="card">
+            <h3>Breadth-first / level order</h3>
+            <p class="meta">O(n) time · O(n) queue worst case · output O(n)</p>
+            <pre><code><span class="keyword">static</span> <span class="type">List</span>&lt;<span class="type">List</span>&lt;<span class="type">Integer</span>&gt;&gt;
+<span class="function">levelOrder</span>(<span class="type">TreeNode</span> <span class="var">root</span>) {
+    <span class="type">List</span>&lt;<span class="type">List</span>&lt;<span class="type">Integer</span>&gt;&gt; <span class="var">levels</span> =
+        <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+    <span class="keyword">if</span> (<span class="var">root</span> == <span class="keyword">null</span>) <span class="keyword">return</span> <span class="var">levels</span>;
+    <span class="type">Queue</span>&lt;<span class="type">TreeNode</span>&gt; <span class="var">queue</span> = <span class="keyword">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+    <span class="var">queue</span>.offer(<span class="var">root</span>);
+    <span class="keyword">while</span> (!<span class="var">queue</span>.isEmpty()) {
+        <span class="type">int</span> <span class="var">size</span> = <span class="var">queue</span>.size();
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; <span class="var">level</span> = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="type">int</span> <span class="var">i</span> = <span class="number">0</span>; <span class="var">i</span> &lt; <span class="var">size</span>; <span class="var">i</span>++) {
+            <span class="type">TreeNode</span> <span class="var">node</span> = <span class="var">queue</span>.poll();
+            <span class="var">level</span>.add(<span class="var">node</span>.<span class="var">value</span>);
+            <span class="keyword">if</span> (<span class="var">node</span>.<span class="var">left</span> != <span class="keyword">null</span>)
+                <span class="var">queue</span>.offer(<span class="var">node</span>.<span class="var">left</span>);
+            <span class="keyword">if</span> (<span class="var">node</span>.<span class="var">right</span> != <span class="keyword">null</span>)
+                <span class="var">queue</span>.offer(<span class="var">node</span>.<span class="var">right</span>);
+        }
+        <span class="var">levels</span>.add(<span class="var">level</span>);
+    }
+    <span class="keyword">return</span> <span class="var">levels</span>;
+}</code></pre>
+            <p>Capture the queue size before each level; never enqueue null into ArrayDeque.</p>
+          </article>
+          <article class="card">
+            <h3>Height, count &amp; search any tree</h3>
+            <p class="meta">O(n) time · O(h+1) stack</p>
+            <pre><code><span class="keyword">static</span> <span class="type">int</span> <span class="function">height</span>(<span class="type">TreeNode</span> <span class="var">node</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span> -<span class="number">1</span>;
+    <span class="keyword">return</span> <span class="number">1</span> + <span class="type">Math</span>.max(<span class="function">height</span>(<span class="var">node</span>.<span class="var">left</span>),
+                        <span class="function">height</span>(<span class="var">node</span>.<span class="var">right</span>));
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">int</span> <span class="function">countNodes</span>(<span class="type">TreeNode</span> <span class="var">node</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span> <span class="number">0</span>;
+    <span class="keyword">return</span> <span class="number">1</span> + <span class="function">countNodes</span>(<span class="var">node</span>.<span class="var">left</span>) +
+               <span class="function">countNodes</span>(<span class="var">node</span>.<span class="var">right</span>);
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">boolean</span> <span class="function">contains</span>(<span class="type">TreeNode</span> <span class="var">node</span>,
+                        <span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">if</span> (<span class="var">node</span> == <span class="keyword">null</span>) <span class="keyword">return</span> <span class="keyword">false</span>;
+    <span class="keyword">return</span> <span class="var">node</span>.<span class="var">value</span> == <span class="var">value</span> ||
+           <span class="function">contains</span>(<span class="var">node</span>.<span class="var">left</span>, <span class="var">value</span>) ||
+           <span class="function">contains</span>(<span class="var">node</span>.<span class="var">right</span>, <span class="var">value</span>);
+}</code></pre>
+            <p>Height counts edges: empty = −1, leaf = 0. Depth is edges from the root.</p>
+          </article>
+          <article class="card keep-together">
+            <h3>BST search &amp; insert</h3>
+            <p class="meta">O(h+1) time · O(1) search space · O(h+1) insert stack</p>
+            <pre><code><span class="keyword">static</span> <span class="type">TreeNode</span> <span class="function">bstSearch</span>(<span class="type">TreeNode</span> <span class="var">root</span>,
+                          <span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">while</span> (<span class="var">root</span> != <span class="keyword">null</span>) {
+        <span class="keyword">if</span> (<span class="var">value</span> == <span class="var">root</span>.<span class="var">value</span>) <span class="keyword">return</span> <span class="var">root</span>;
+        <span class="var">root</span> = (<span class="var">value</span> &lt; <span class="var">root</span>.<span class="var">value</span>)
+             ? <span class="var">root</span>.<span class="var">left</span> : <span class="var">root</span>.<span class="var">right</span>;
+    }
+    <span class="keyword">return</span> <span class="keyword">null</span>;
+}</code></pre>
+            <pre><code><span class="keyword">static</span> <span class="type">TreeNode</span> <span class="function">bstInsert</span>(<span class="type">TreeNode</span> <span class="var">root</span>,
+                          <span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">if</span> (<span class="var">root</span> == <span class="keyword">null</span>)
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="type">TreeNode</span>(<span class="var">value</span>);
+    <span class="keyword">if</span> (<span class="var">value</span> &lt; <span class="var">root</span>.<span class="var">value</span>)
+        <span class="var">root</span>.<span class="var">left</span> = <span class="function">bstInsert</span>(<span class="var">root</span>.<span class="var">left</span>, <span class="var">value</span>);
+    <span class="keyword">else</span> <span class="keyword">if</span> (<span class="var">value</span> &gt; <span class="var">root</span>.<span class="var">value</span>)
+        <span class="var">root</span>.<span class="var">right</span> =
+            <span class="function">bstInsert</span>(<span class="var">root</span>.<span class="var">right</span>, <span class="var">value</span>);
+    <span class="keyword">return</span> <span class="var">root</span>;
+}</code></pre>
+            <p>Left subtree keys &lt; node &lt; right subtree keys; duplicates are ignored. Assign <code>root = bstInsert(root, value)</code>.</p>
+          </article>
+          <article class="card">
+            <h3>BST deletion</h3>
+            <p class="meta">O(h+1) time · O(h+1) stack</p>
+            <pre><code><span class="keyword">static</span> <span class="type">TreeNode</span> <span class="function">bstDelete</span>(<span class="type">TreeNode</span> <span class="var">root</span>,
+                          <span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">if</span> (<span class="var">root</span> == <span class="keyword">null</span>) <span class="keyword">return</span> <span class="keyword">null</span>;
+    <span class="keyword">if</span> (<span class="var">value</span> &lt; <span class="var">root</span>.<span class="var">value</span>)
+        <span class="var">root</span>.<span class="var">left</span> = <span class="function">bstDelete</span>(<span class="var">root</span>.<span class="var">left</span>, <span class="var">value</span>);
+    <span class="keyword">else</span> <span class="keyword">if</span> (<span class="var">value</span> &gt; <span class="var">root</span>.<span class="var">value</span>)
+        <span class="var">root</span>.<span class="var">right</span> =
+            <span class="function">bstDelete</span>(<span class="var">root</span>.<span class="var">right</span>, <span class="var">value</span>);
+    <span class="keyword">else</span> {
+        <span class="keyword">if</span> (<span class="var">root</span>.<span class="var">left</span> == <span class="keyword">null</span>)
+            <span class="keyword">return</span> <span class="var">root</span>.<span class="var">right</span>;
+        <span class="keyword">if</span> (<span class="var">root</span>.<span class="var">right</span> == <span class="keyword">null</span>)
+            <span class="keyword">return</span> <span class="var">root</span>.<span class="var">left</span>;
+        <span class="type">TreeNode</span> <span class="var">successor</span> = <span class="var">root</span>.<span class="var">right</span>;
+        <span class="keyword">while</span> (<span class="var">successor</span>.<span class="var">left</span> != <span class="keyword">null</span>)
+            <span class="var">successor</span> = <span class="var">successor</span>.<span class="var">left</span>;
+        <span class="var">root</span>.<span class="var">value</span> = <span class="var">successor</span>.<span class="var">value</span>;
+        <span class="var">root</span>.<span class="var">right</span> = <span class="function">bstDelete</span>(<span class="var">root</span>.<span class="var">right</span>,
+                               <span class="var">successor</span>.<span class="var">value</span>);
+    }
+    <span class="keyword">return</span> <span class="var">root</span>;
+}</code></pre>
+            <p>Assign <code>root = bstDelete(root, value)</code>. Two children: replace with the right subtree’s minimum, then delete it there. A plain BST can become a chain: O(n); balanced height gives O(log n).</p>
+          </article>
+        </div>
+      </section>
+      </div>
     </main>
   </div>
 </body>
