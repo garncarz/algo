@@ -44,7 +44,6 @@
     .sheet-title, .print-title { border-radius: 4px; }
     .sheet-title, .contents, .section-title { column-span: all; }
     .print-page, section, .cards { display: contents; }
-    .queue-intro, .pointer-part { display: contents; }
     .contents { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 9px 0 12px; font-size: .8rem; font-weight: 700; }
     .section-title { margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; font: 700 1.2rem Georgia, "Times New Roman", serif; scroll-margin-top: 12px; }
     .card { min-width: 0; margin-bottom: 9px; padding: 8px; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 4px; background: var(--panel); break-inside: avoid; }
@@ -89,35 +88,30 @@
       .page-shell { max-width: none; padding: 0; }
       .topbar, .contents, .sheet-title { display: none; }
       .page { display: block; columns: auto; margin: 0; padding: 0; border: 0; box-shadow: none; }
-      .print-page { display: block; columns: 3; column-gap: 4mm; break-after: page; }
+      .print-page { display: block; columns: 4; column-gap: 3mm; break-after: page; }
       .print-page:last-child { break-after: auto; }
-      .print-title { display: block; margin: 0 0 3mm; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 12pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
-      .section-title { column-span: none; margin: 7px 0 4px; font-size: 10pt; break-after: avoid; }
-      .card { display: block; width: auto; margin: 0 1px 2mm 0; padding: 4px; border-left-width: 3px; break-inside: auto; box-decoration-break: clone; }
+      .print-title { display: block; margin: 0 0 3mm; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 11pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
+      .section-title { column-span: none; margin: 5px 0 3px; font-size: 9pt; break-after: avoid; }
+      .card { display: block; width: auto; margin: 0 1px 1mm 0; padding: 3px; border-left-width: 3px; break-inside: avoid; box-decoration-break: clone; }
       .keep-together { break-inside: avoid; }
-      .queue-card, .pointer-card { margin: 0 1px 2mm 0; padding: 0; border: 0; }
-      .queue-intro { display: block; padding: 4px; border: 1px solid var(--line); border-bottom: 0; border-left: 3px solid var(--green); border-radius: 4px 4px 0 0; break-inside: avoid; break-after: avoid; }
-      .queue-card pre.long-code { display: contents; }
-      .queue-card .code-part { display: block; padding: 4px; border: 1px solid var(--line); border-left: 3px solid var(--green); break-inside: avoid; }
-      .queue-card .code-part:first-child { border-top: 0; border-radius: 0 0 4px 4px; }
-      .queue-card .code-fragment { display: block; padding: 4px; border: 1px solid var(--line); border-radius: 6px; }
-      .queue-card .code-part:first-child::after, .pointer-part:first-child::after { content: "Continued →"; display: block; color: var(--green); font: 700 8pt/1.25 "Segoe UI", sans-serif; text-align: right; }
-      .queue-card .code-part + .code-part { border-radius: 4px; }
-      .queue-card .code-part + .code-part::before { content: "Circular array queue (continued)"; display: block; color: var(--green); font: 700 8.5pt/1.25 "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-      .pointer-part { display: block; padding: 4px; border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 4px; break-inside: avoid; }
-      .pointer-part + .pointer-part::before { content: "Slow / fast pointers (continued)"; display: block; color: var(--green); font: 700 8.5pt/1.25 "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-      .card h3 { font-size: 8.5pt; break-after: avoid; }
-      .card p, .card li { font-size: 8pt; line-height: 1.25; break-inside: avoid; }
+      .card h3 { font-size: 7pt; break-after: avoid; }
+      .card p, .card li { font-size: 6pt; line-height: 1.15; break-inside: avoid; }
       .meta { break-after: avoid; }
-      pre { overflow: visible; font-size: 8pt; line-height: 1.2; padding: 4px; break-inside: avoid; }
+      pre { overflow: visible; font-size: 5.8pt; line-height: 1.1; padding: 3px; break-inside: avoid; }
+      .print-page:first-of-type pre { font-size: 5.7pt; }
+      .print-page:last-child pre { font-size: 5.7pt; }
       pre + p { break-before: avoid; }
       pre.long-code { break-inside: auto; box-decoration-break: clone; }
       .code-part { display: block; break-inside: avoid; }
-      table { font-size: 7pt; break-inside: avoid; }
+      pre { margin-top: 3px; }
+      .card h3 { margin-bottom: 2px; }
+      .meta { margin-bottom: 2px; }
+      table { font-size: 5.5pt; break-inside: avoid; }
       th, td { padding: 2px; }
-      .diagram { break-inside: avoid; }
-      .diagram svg { max-width: 65mm; }
-      .diagram figcaption { font-size: 7.5pt; }
+      .diagram { break-inside: avoid; margin: 0; }
+      .diagram svg { max-width: 34mm; }
+      .print-page:last-child .diagram svg { max-width: 44mm; }
+      .diagram figcaption { font-size: 6.5pt; }
     }
   </style>
 </head>
@@ -134,7 +128,7 @@
       </nav>
 
       <div class="print-page">
-      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 1/4</div>
+      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet</div>
       <section aria-labelledby="complexity">
         <h2 class="section-title" id="complexity">Complexity &amp; counting work</h2>
         <div class="cards">
@@ -243,7 +237,7 @@
     }
 }</code></pre>
           </article>
-          <article class="card">
+          <article class="card keep-together">
             <h3>Insertion &amp; counting</h3>
             <p class="meta">Insertion O(n²) worst, O(1) space · counting O(n+k) time, O(k) space</p>
             <pre><code><span class="keyword">static</span> <span class="keyword">void</span> <span class="function">insertionSort</span>(<span class="type">int</span>[] <span class="var">a</span>) {
@@ -268,10 +262,6 @@
           </article>
         </div>
       </section>
-      </div>
-
-      <div class="print-page">
-      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 2/4</div>
       <section aria-labelledby="sorting">
         <div class="cards">
           <article class="card">
@@ -324,7 +314,7 @@
       <section aria-labelledby="collections">
         <h2 class="section-title" id="collections">Stacks, queues &amp; heaps</h2>
         <div class="cards">
-          <article class="card">
+          <article class="card keep-together">
             <h3>Stack &amp; queue with ArrayDeque</h3>
             <p class="meta">Amortized O(1) per end operation · O(n) stored elements</p>
             <figure class="diagram">
@@ -351,7 +341,6 @@
             <p><code>peek</code> / <code>poll</code> return null when empty; <code>pop</code> throws. ArrayDeque does not allow null. Resizing can cost O(n).</p>
           </article>
           <article class="card queue-card">
-            <div class="queue-intro">
             <h3>Circular array queue</h3>
             <p class="meta">O(1) per operation · O(capacity) storage</p>
             <figure class="diagram">
@@ -362,8 +351,7 @@
               </svg>
               <figcaption>Removal order A, B, C; indices wrap around.</figcaption>
             </figure>
-            </div>
-            <pre class="long-code"><code><span class="code-part"><span class="code-fragment"><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">IntQueue</span> {
+            <pre><code><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">IntQueue</span> {
     <span class="keyword">private</span> <span class="var">final</span> <span class="type">int</span>[] <span class="var">data</span>;
     <span class="keyword">private</span> <span class="type">int</span> <span class="var">front</span>, <span class="var">size</span>;
     <span class="type">IntQueue</span>(<span class="type">int</span> <span class="var">capacity</span>) {
@@ -372,7 +360,7 @@
                 <span class="type">IllegalArgumentException</span>();
         <span class="var">data</span> = <span class="keyword">new</span> <span class="type">int</span>[<span class="var">capacity</span>];
     }
-</span></span><span class="code-part"><span class="code-fragment">    <span class="keyword">void</span> <span class="function">offer</span>(<span class="type">int</span> <span class="var">value</span>) {
+    <span class="keyword">void</span> <span class="function">offer</span>(<span class="type">int</span> <span class="var">value</span>) {
         <span class="keyword">if</span> (<span class="var">size</span> == <span class="var">data</span>.<span class="var">length</span>)
             <span class="keyword">throw</span> <span class="keyword">new</span>
                 <span class="type">IllegalStateException</span>(<span class="string">"full"</span>);
@@ -388,7 +376,7 @@
         <span class="var">size</span>--;
         <span class="keyword">return</span> <span class="var">value</span>;
     }
-}</span></span></code></pre>
+}</code></pre>
           </article>
           <article class="card">
             <h3>Priority queue &amp; binary heap</h3>
@@ -419,7 +407,6 @@
 
       </div>
       <div class="print-page">
-      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 3/4</div>
       <section aria-labelledby="lists">
         <h2 class="section-title" id="lists">Linked lists &amp; pointers</h2>
         <div class="cards">
@@ -458,7 +445,7 @@
 }</code></pre>
             <p>Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.</p>
           </article>
-          <article class="card">
+          <article class="card keep-together">
             <h3>Reverse &amp; merge sorted lists</h3>
             <p class="meta">Reverse O(n) · merge O(m+n) · O(1) auxiliary space</p>
             <pre><code><span class="keyword">static</span> <span class="type">ListNode</span> <span class="function">reverse</span>(<span class="type">ListNode</span> <span class="var">head</span>) {
@@ -490,8 +477,7 @@
 }</code></pre>
             <p>Merge relinks two disjoint, acyclic lists; their original links change.</p>
           </article>
-          <article class="card pointer-card">
-            <div class="pointer-part">
+          <article class="card keep-together">
             <h3>Slow / fast pointers</h3>
             <p class="meta">O(n) time · O(1) auxiliary space</p>
             <figure class="diagram">
@@ -509,8 +495,6 @@
     }
     <span class="keyword">return</span> <span class="var">slow</span>;
 }</code></pre>
-            </div>
-            <div class="pointer-part">
             <pre><code><span class="keyword">static</span> <span class="type">boolean</span> <span class="function">hasCycle</span>(<span class="type">ListNode</span> <span class="var">head</span>) {
     <span class="type">ListNode</span> <span class="var">slow</span> = <span class="var">head</span>, <span class="var">fast</span> = <span class="var">head</span>;
     <span class="keyword">while</span> (<span class="var">fast</span> != <span class="keyword">null</span> &amp;&amp; <span class="var">fast</span>.<span class="var">next</span> != <span class="keyword">null</span>) {
@@ -521,7 +505,6 @@
     <span class="keyword">return</span> <span class="keyword">false</span>;
 }</code></pre>
             <p><code>middle</code> expects an acyclic list and returns the second middle for even lengths, or null for empty. In a circular list stop on returning to the head, not on null.</p>
-            </div>
           </article>
         </div>
       </section>
@@ -567,10 +550,6 @@
           </article>
         </div>
       </section>
-      </div>
-
-      <div class="print-page">
-      <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet 4/4</div>
       <section aria-labelledby="trees">
         <div class="cards">
           <article class="card">
