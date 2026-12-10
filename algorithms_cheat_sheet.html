@@ -36,6 +36,8 @@
     .page-shell { max-width: 1160px; margin: auto; padding: 18px 18px 28px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
     .eyebrow { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .language-select { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: .65rem .8rem; font: 600 .92rem/1.1 "Segoe UI", sans-serif; }
     .print-button { appearance: none; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: .7rem 1rem; font: 600 .92rem/1.1 "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 5px 18px var(--shadow); }
     .print-button:hover, .print-button:focus-visible { box-shadow: 0 8px 22px rgba(27,33,30,.12); }
     .page { columns: 2; column-gap: 9px; margin-top: 14px; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--ink); border-radius: 5px; box-shadow: 0 3px 0 var(--shadow); }
@@ -80,7 +82,8 @@
     }
     @media (max-width: 700px) {
       .topbar { align-items: flex-start; flex-direction: column; }
-      .print-button { width: 100%; }
+      .topbar-actions { width: 100%; flex-wrap: wrap; }
+      .print-button { flex: 1; }
     }
     @page { size: A4 landscape; margin: 8mm; }
     @media print {
@@ -112,6 +115,11 @@
       .diagram svg { max-width: 34mm; }
       .print-page:last-child .diagram svg { max-width: 44mm; }
       .diagram figcaption { font-size: 6.5pt; }
+      html[lang="cs"] .print-page:first-of-type .card p,
+      html[lang="cs"] .print-page:first-of-type .card li { font-size: 5.4pt; }
+      html[lang="cs"] .print-page:first-of-type pre { font-size: 5.2pt; }
+      html[lang="cs"] .print-page:first-of-type .card { padding: 2px; margin-bottom: .6mm; }
+      html[lang="cs"] .print-page:first-of-type .diagram svg { max-width: 28mm; }
     }
   </style>
 </head>
@@ -119,7 +127,13 @@
   <div class="page-shell">
     <header class="topbar">
       <div class="eyebrow"><a href="index.html">Algorithms</a> / Cheat Sheet</div>
-      <button class="print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
+      <div class="topbar-actions">
+        <select class="language-select" id="language" aria-label="Select language">
+          <option value="en">English</option>
+          <option value="cs">česky</option>
+        </select>
+        <button class="print-button" type="button" onclick="window.print()">Print / Save as PDF</button>
+      </div>
     </header>
     <main class="page">
       <h1 class="sheet-title">Algorithms Cheat Sheet</h1>
@@ -190,7 +204,6 @@
           </article>
         </div>
       </section>
-
       <section aria-labelledby="sorting">
         <h2 class="section-title" id="sorting">Sorting arrays</h2>
         <div class="cards">
@@ -404,7 +417,6 @@
           </article>
         </div>
       </section>
-
       </div>
       <div class="print-page">
       <section aria-labelledby="lists">
@@ -677,5 +689,166 @@
       </div>
     </main>
   </div>
+  <script>
+    const czech = {
+      "Algorithms": "Algoritmy",
+      "Algorithms Cheat Sheet": "Tahák k algoritmům",
+      "Print / Save as PDF": "Tisk / uložit jako PDF",
+      "Complexity": "Složitost",
+      "Recursion & search": "Rekurze a vyhledávání",
+      "Sorting": "Řazení",
+      "Stacks, queues & heaps": "Zásobníky, fronty a haldy",
+      "Linked lists": "Spojové seznamy",
+      "Trees & BSTs": "Stromy a BST",
+      "Complexity & counting work": "Složitost a výpočet práce",
+      "Growth rates": "Řády růstu",
+      "O is an asymptotic upper bound; Θ is a tight bound. Drop constants and lower-order terms. Best / worst are over inputs of size n; average depends on an input distribution.": "<strong>O</strong> je asymptotická horní mez; <strong>Θ</strong> je těsná mez. Konstanty a členy nižšího řádu zanedbáváme. Nejlepší a nejhorší případ se vztahují ke vstupům velikosti n; průměr závisí na rozdělení vstupů.",
+      "Auxiliary space is extra working memory, including the call stack, excluding input and output. Total memory also includes input and output.": "<strong>Pomocná paměť</strong> je dodatečná pracovní paměť včetně zásobníku volání, bez vstupu a výstupu. Celková paměť zahrnuje i vstup a výstup.",
+      "Loop patterns": "Typy cyklů",
+      "Work": "Práce",
+      "Time": "Čas",
+      "Two consecutive n-step passes": "Dva po sobě jdoucí průchody po n krocích",
+      "n steps inside n steps": "n kroků uvnitř n kroků",
+      "1 + 2 + … + n steps": "1 + 2 + … + n kroků",
+      "Double or halve each step": "V každém kroku zdvojnásobit nebo půlit",
+      "n steps × logarithmic work": "n kroků × logaritmická práce",
+      "Add consecutive work; multiply nested work. For worst-case branches, take the maximum.": "Práci po sobě jdoucích částí sčítejte; u vnořených násobte. Pro nejhorší případ větvení vezměte maximum.",
+      "Recursion & searching": "Rekurze a vyhledávání",
+      "Recursive sum": "Rekurzivní součet",
+      "Time O(n) · auxiliary space O(n) call stack": "Čas O(n) · pomocná paměť O(n) zásobník volání",
+      "Call with sum(a, a.length). Every call must approach a base case. Deep recursion can overflow the stack; integer sums can overflow.": "Volejte <code>sum(a, a.length)</code>. Každé volání se musí blížit k základnímu případu. Hluboká rekurze může přetéct zásobník; celočíselný součet může přetéct.",
+      "T(n)=T(n/2)+O(1) gives O(log n) time and stack; T(n)=2T(n/2)+O(n) gives O(n log n) time and O(log n) stack.": "<code>T(n)=T(n/2)+O(1)</code> dává čas i zásobník O(log n); <code>T(n)=2T(n/2)+O(n)</code> dává čas O(n log n) a zásobník O(log n).",
+      "Linear & binary search": "Lineární a binární vyhledávání",
+      "Linear O(n) · binary O(log n) · space O(1)": "Lineární O(n) · binární O(log n) · paměť O(1)",
+      "Binary search requires ascending sorted random-access data; duplicates may return any match. Scan a linked list instead.": "Binární vyhledávání vyžaduje vzestupně seřazená data s přímým přístupem; při duplicitách může vrátit libovolnou shodu. Spojový seznam místo toho projděte.",
+      "Sorting arrays": "Řazení polí",
+      "Comparison": "Porovnání",
+      "Time and auxiliary space are O(…); n items, k possible integer keys. In-place here means O(1) auxiliary space, including stack.": "Čas a pomocná paměť jsou v O(…); n prvků, k možných celočíselných klíčů. Na místě zde znamená pomocnou paměť O(1) včetně zásobníku.",
+      "Sort": "Řazení",
+      "Best": "Nejlepší",
+      "Average": "Průměr",
+      "Worst": "Nejhorší",
+      "Space": "Paměť",
+      "Stable": "Stabilní",
+      "In-place": "Na místě",
+      "Bubble*": "Bublinkové*",
+      "Selection": "Výběrem",
+      "Insertion": "Vkládáním",
+      "Merge": "Sléváním",
+      "Quick†": "Rychlé†",
+      "Counting‡": "Počítáním‡",
+      "Yes": "Ano",
+      "No": "Ne",
+      "No†": "Ne†",
+      "No‡": "Ne‡",
+      "*Stops after a swap-free pass. †Partition is in-place; recursive stack is O(log n) for balanced partitions, O(n) worst case. Average assumes a suitable input distribution. ‡The integer-only version below does not preserve associated records; stable counting of records needs O(n+k) space.": "*Končí po průchodu bez výměny. †Rozdělení je na místě; rekurzivní zásobník je O(log n) při vyváženém dělení, v nejhorším případě O(n). Průměr předpokládá vhodné rozdělení vstupů. ‡Níže uvedená celočíselná verze nezachovává přidružené záznamy; stabilní řazení záznamů počítáním vyžaduje paměť O(n+k).",
+      "Stable: equal keys retain their original order. Linked-list merge sort can relink nodes in O(n log n) time with O(log n) recursive stack.": "<strong>Stabilní:</strong> stejné klíče si zachovají původní pořadí. Řazení spojového seznamu sléváním může přepojovat uzly v čase O(n log n) s rekurzivním zásobníkem O(log n).",
+      "Bubble & selection": "Bublinkové a výběrem",
+      "Worst O(n²) time · O(1) space": "Nejhorší čas O(n²) · paměť O(1)",
+      "Insertion & counting": "Vkládáním a počítáním",
+      "Insertion O(n²) worst, O(1) space · counting O(n+k) time, O(k) space": "Vkládání nejhůře O(n²), paměť O(1) · počítání čas O(n+k), paměť O(k)",
+      "Counting requires keys in 0..k-1; use only when the range is practical.": "Řazení počítáním vyžaduje klíče v <code>0..k-1</code>; použijte ho jen při rozumném rozsahu.",
+      "Merge sort": "Řazení sléváním",
+      "O(n log n) time · O(n) space including stack": "Čas O(n log n) · paměť O(n) včetně zásobníku",
+      "Ranges are half-open [lo, hi); taking the left item on ties preserves stability.": "Intervaly jsou zleva uzavřené a zprava otevřené <code>[lo, hi)</code>; výběr levého prvku při shodě zachovává stabilitu.",
+      "Quick sort": "Rychlé řazení",
+      "Average O(n log n), worst O(n²) · stack O(log n)–O(n)": "Průměr O(n log n), nejhorší případ O(n²) · zásobník O(log n)–O(n)",
+      "Call quickSort(a, 0, a.length - 1). A fixed last pivot degenerates on sorted or all-equal input.": "Volejte <code>quickSort(a, 0, a.length - 1)</code>. Pevně zvolený poslední pivot degeneruje na seřazeném vstupu nebo vstupu se stejnými hodnotami.",
+      "Stack & queue with ArrayDeque": "Zásobník a fronta pomocí ArrayDeque",
+      "Amortized O(1) per end operation · O(n) stored elements": "Amortizovaně O(1) na operaci na konci · O(n) uložených prvků",
+      "Stack": "Zásobník",
+      "Queue": "Fronta",
+      "push / pop": "push / pop",
+      "add rear": "vložit na konec",
+      "Stack: LIFO (C first). Queue: FIFO (A first).": "Zásobník: LIFO (nejdříve C). Fronta: FIFO (nejdříve A).",
+      "peek / poll return null when empty; pop throws. ArrayDeque does not allow null. Resizing can cost O(n).": "<code>peek</code> / <code>poll</code> vrací při prázdné kolekci null; <code>pop</code> vyvolá výjimku. ArrayDeque nepovoluje null. Změna velikosti může stát O(n).",
+      "Circular array queue": "Cyklická fronta v poli",
+      "O(1) per operation · O(capacity) storage": "O(1) na operaci · paměť O(capacity)",
+      "front": "začátek",
+      "next insert": "další vložení",
+      "Removal order A, B, C; indices wrap around.": "Pořadí odebírání A, B, C; indexy se cyklicky vracejí.",
+      "Priority queue & binary heap": "Prioritní fronta a binární halda",
+      "Offer / poll O(log n) · peek O(1) · O(n) storage": "Offer / poll O(log n) · peek O(1) · paměť O(n)",
+      "Min heap: parent ≤ children; array [2, 4, 6, 7, 9].": "Minimová halda: rodič ≤ potomci; pole [2, 4, 6, 7, 9].",
+      "For index i: parent (i-1)/2 (i > 0), children 2*i+1, 2*i+2. A heap is not fully sorted; equal priorities need not be FIFO. Resizing may cost O(n).": "Pro index <code>i</code>: rodič <code>(i-1)/2</code> (i &gt; 0), potomci <code>2*i+1</code>, <code>2*i+2</code>. Halda není zcela seřazená; stejné priority nemusí být FIFO. Změna velikosti může stát O(n).",
+      "Linked lists & pointers": "Spojové seznamy a ukazatele",
+      "List nodes & links": "Uzly a odkazy seznamu",
+      "Head insertion O(1) · search O(n) · O(1) auxiliary space": "Vložení na začátek O(1) · hledání O(n) · pomocná paměť O(1)",
+      "Singly linked (next); doubly linked (next and prev).": "Jednosměrný (next); obousměrný (next a prev).",
+      "Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.": "Přiřaďte vrácenou hlavu seznamu. Vložení či odstranění za známým předchůdcem je O(1); jeho nalezení je O(n). V obousměrném seznamu aktualizujte oba odkazy.",
+      "Reverse & merge sorted lists": "Obrácení a sloučení seřazených seznamů",
+      "Reverse O(n) · merge O(m+n) · O(1) auxiliary space": "Obrácení O(n) · sloučení O(m+n) · pomocná paměť O(1)",
+      "Merge relinks two disjoint, acyclic lists; their original links change.": "Sloučení přepojí dva disjunktní acyklické seznamy; jejich původní odkazy se změní.",
+      "Slow / fast pointers": "Pomalý / rychlý ukazatel",
+      "O(n) time · O(1) auxiliary space": "Čas O(n) · pomocná paměť O(1)",
+      "start": "start",
+      "slow: 1 step": "pomalý: 1 krok",
+      "fast: 2 steps": "rychlý: 2 kroky",
+      "middle expects an acyclic list and returns the second middle for even lengths, or null for empty. In a circular list stop on returning to the head, not on null.": "<code>middle</code> očekává acyklický seznam a při sudé délce vrací druhý prostřední uzel, u prázdného null. V cyklickém seznamu skončete při návratu k hlavě, nikoli na null.",
+      "Binary trees & binary search trees": "Binární stromy a binární vyhledávací stromy",
+      "Tree node & traversal orders": "Uzel stromu a pořadí průchodů",
+      "Root 4; leaves 1, 3, 6. Height = 2 edges.": "Kořen 4; listy 1, 3, 6. Výška = 2 hrany.",
+      "Order": "Pořadí",
+      "Visit rule": "Pořadí návštěvy",
+      "Result": "Výsledek",
+      "Preorder": "Preorder",
+      "Inorder": "Inorder",
+      "Postorder": "Postorder",
+      "Level order": "Po úrovních",
+      "node, left, right": "uzel, levý, pravý",
+      "left, node, right": "levý, uzel, pravý",
+      "left, right, node": "levý, pravý, uzel",
+      "breadth-first": "do šířky",
+      "Depth-first: preorder": "Do hloubky: preorder",
+      "Depth-first: inorder & postorder": "Do hloubky: inorder a postorder",
+      "O(n) time · O(h+1) stack · output O(n)": "Čas O(n) · zásobník O(h+1) · výstup O(n)",
+      "Call with an empty new ArrayList<>(). Height h counts edges; the stack can be O(n) for a chain.": "Volejte s prázdným <code>new ArrayList&lt;&gt;()</code>. Výška h počítá hrany; pro řetězec může být zásobník O(n).",
+      "Breadth-first / level order": "Do šířky / po úrovních",
+      "O(n) time · O(n) queue worst case · output O(n)": "Čas O(n) · v nejhorším případě fronta O(n) · výstup O(n)",
+      "Capture the queue size before each level; never enqueue null into ArrayDeque.": "Před každou úrovní zaznamenejte velikost fronty; nikdy nevkládejte null do ArrayDeque.",
+      "Height, count & search any tree": "Výška, počet a hledání v libovolném stromu",
+      "O(n) time · O(h+1) stack": "Čas O(n) · zásobník O(h+1)",
+      "Height counts edges: empty = −1, leaf = 0. Depth is edges from the root.": "Výška počítá hrany: prázdný strom = −1, list = 0. Hloubka je počet hran od kořene.",
+      "BST search & insert": "Vyhledání a vložení v BST",
+      "O(h+1) time · O(1) search space · O(h+1) insert stack": "Čas O(h+1) · paměť hledání O(1) · zásobník vložení O(h+1)",
+      "Left subtree keys < node < right subtree keys; duplicates are ignored. Assign root = bstInsert(root, value).": "Klíče levého podstromu &lt; uzel &lt; klíče pravého podstromu; duplicity se ignorují. Přiřaďte <code>root = bstInsert(root, value)</code>.",
+      "BST deletion": "Odstranění z BST",
+      "O(h+1) time · O(h+1) stack": "Čas O(h+1) · zásobník O(h+1)",
+      "Assign root = bstDelete(root, value). Two children: replace with the right subtree’s minimum, then delete it there. A plain BST can become a chain: O(n); balanced height gives O(log n).": "Přiřaďte <code>root = bstDelete(root, value)</code>. Dva potomci: nahraďte minimem pravého podstromu a tam ho odstraňte. Běžný BST se může změnit v řetězec: O(n); vyvážená výška dává O(log n)."
+    };
+    const czechLabels = {
+      "Select language": "Výběr jazyka",
+      "On this page": "Na této stránce",
+      "Loop complexity patterns": "Typy složitosti cyklů",
+      "Sorting comparison": "Porovnání řazení",
+      "Stack: push and pop at the top. Queue: add at the rear and remove at the front.": "Zásobník: vložení a odebrání na vrcholu. Fronta: vložení na konec a odebrání ze začátku.",
+      "Circular queue indices 0 to 3 contain C, empty, A, B; front is index 2 and next insertion is index 1.": "Cyklická fronta na indexech 0 až 3 obsahuje C, prázdné místo, A, B; začátek je na indexu 2 a další vložení na indexu 1.",
+      "Min heap with root 2, children 4 and 6, and children 7 and 9 under 4.": "Minimová halda s kořenem 2, potomky 4 a 6 a potomky 7 a 9 pod uzlem 4.",
+      "Singly linked list A to B to null, and doubly linked list A and B linked in both directions.": "Jednosměrný seznam A až B až null a obousměrný seznam s A a B propojenými oběma směry.",
+      "Starting at A, slow moves one link to B while fast moves two links to C.": "Ze začátku v A se pomalý ukazatel posune o jeden odkaz do B a rychlý o dva odkazy do C.",
+      "Binary search tree with root 4, children 2 and 6, and children 1 and 3 under 2.": "Binární vyhledávací strom s kořenem 4, potomky 2 a 6 a potomky 1 a 3 pod uzlem 2.",
+      "Traversal orders for the tree above": "Pořadí průchodů stromem výše"
+    };
+    const translatable = Array.from(document.querySelectorAll(
+      'title, .eyebrow a, .sheet-title, .print-title, .contents a, h2, h3, p, th, td, figcaption, svg text, .print-button'
+    )).filter(element => Object.hasOwn(czech, element.textContent.trim()))
+      .map(element => ({ element, english: element.innerHTML, translation: czech[element.textContent.trim()] }));
+    const labels = Array.from(document.querySelectorAll('[aria-label]'))
+      .filter(element => Object.hasOwn(czechLabels, element.getAttribute('aria-label')))
+      .map(element => ({ element, english: element.getAttribute('aria-label') }));
+    const eyebrow = document.querySelector('.eyebrow');
+    const eyebrowSuffix = eyebrow.lastChild;
+    document.querySelector('#language').addEventListener('change', event => {
+      const isCzech = event.target.value === 'cs';
+      document.documentElement.lang = isCzech ? 'cs' : 'en';
+      translatable.forEach(({ element, english, translation }) => {
+        element.innerHTML = isCzech ? translation : english;
+      });
+      labels.forEach(({ element, english }) => {
+        element.setAttribute('aria-label', isCzech ? czechLabels[english] : english);
+      });
+      eyebrowSuffix.textContent = isCzech ? ' / Tahák' : ' / Cheat Sheet';
+    });
+  </script>
 </body>
 </html>
