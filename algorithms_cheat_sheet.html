@@ -43,7 +43,8 @@
     .print-title { display: none; }
     .sheet-title, .print-title { border-radius: 4px; }
     .sheet-title, .contents, .section-title { column-span: all; }
-    .print-page, section, .cards { display: contents; }
+    .print-page, .print-column, section, .cards { display: contents; }
+    .print-ornament { display: none; }
     .contents { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 9px 0 12px; font-size: .8rem; font-weight: 700; }
     .section-title { margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; font: 700 1.2rem Georgia, "Times New Roman", serif; scroll-margin-top: 12px; }
     .card { min-width: 0; margin-bottom: 9px; padding: 8px; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 4px; background: var(--panel); break-inside: avoid; }
@@ -88,11 +89,15 @@
       .page-shell { max-width: none; padding: 0; }
       .topbar, .contents, .sheet-title { display: none; }
       .page { display: block; columns: auto; margin: 0; padding: 0; border: 0; box-shadow: none; }
-      .print-page { display: block; columns: 4; column-gap: 3mm; break-after: page; }
+      .print-page { display: grid; height: 194mm; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3mm; break-after: page; }
       .print-page:last-child { break-after: auto; }
-      .print-title { display: block; margin: 0 0 3mm; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 11pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
-      .section-title { column-span: none; margin: 5px 0 3px; font-size: 9pt; break-after: avoid; }
-      .card { display: block; width: auto; margin: 0 1px 1mm 0; padding: 3px; border-left-width: 3px; break-inside: avoid; box-decoration-break: clone; }
+      .print-column { display: flex; min-width: 0; flex-direction: column; justify-content: center; }
+      .print-ornament { display: flex; flex: 0 0 4mm; align-items: center; justify-content: center; }
+      .print-ornament::before, .print-ornament::after { width: 12mm; border-top: .35pt solid var(--line); content: ""; }
+      .print-ornament span { width: 2mm; height: 2mm; margin: 0 2mm; border: .35pt solid var(--green); transform: rotate(45deg); }
+      .print-title { display: block; margin: 0; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 11pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
+      .section-title { column-span: none; margin: 0 0 3px; font-size: 9pt; break-after: avoid; }
+      .card { display: block; width: auto; flex: 0 0 auto; margin: 0; padding: 3px; border-left-width: 3px; break-inside: avoid; box-decoration-break: clone; }
       .keep-together { break-inside: avoid; }
       .card h3 { font-size: 7pt; break-after: avoid; }
       .card p, .card li { font-size: 6pt; line-height: 1.15; break-inside: avoid; }
@@ -100,6 +105,7 @@
       pre { overflow: visible; font-size: 5.8pt; line-height: 1.1; padding: 3px; break-inside: avoid; }
       .print-page:first-of-type pre { font-size: 5.7pt; }
       .print-page:last-child pre { font-size: 5.7pt; }
+      .print-page:first-of-type .print-column:nth-child(2) pre { font-size: 5.3pt; }
       pre + p { break-before: avoid; }
       pre.long-code { break-inside: auto; box-decoration-break: clone; }
       .code-part { display: block; break-inside: avoid; }
@@ -128,7 +134,9 @@
       </nav>
 
       <div class="print-page">
+      <div class="print-column">
       <div class="print-title" aria-hidden="true">Algorithms Cheat Sheet</div>
+      <span class="print-ornament" aria-hidden="true"><span></span></span>
       <section aria-labelledby="complexity">
         <h2 class="section-title" id="complexity">Complexity &amp; counting work</h2>
         <div class="cards">
@@ -138,6 +146,7 @@
             <p><strong>O</strong> is an asymptotic upper bound; <strong>Θ</strong> is a tight bound. Drop constants and lower-order terms. Best / worst are over inputs of size n; average depends on an input distribution.</p>
             <p><strong>Auxiliary space</strong> is extra working memory, including the call stack, excluding input and output. Total memory also includes input and output.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Loop patterns</h3>
             <table aria-label="Loop complexity patterns">
@@ -155,6 +164,7 @@
         </div>
       </section>
 
+      <span class="print-ornament" aria-hidden="true"><span></span></span>
       <section aria-labelledby="search">
         <h2 class="section-title" id="search">Recursion &amp; searching</h2>
         <div class="cards">
@@ -168,6 +178,7 @@
             <p>Call with <code>sum(a, a.length)</code>. Every call must approach a base case. Deep recursion can overflow the stack; integer sums can overflow.</p>
             <p class="note"><code>T(n)=T(n/2)+O(1)</code> gives O(log n) time and stack; <code>T(n)=2T(n/2)+O(n)</code> gives O(n log n) time and O(log n) stack.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Linear &amp; binary search</h3>
             <p class="meta">Linear O(n) · binary O(log n) · space O(1)</p>
@@ -191,6 +202,8 @@
         </div>
       </section>
 
+      </div>
+      <div class="print-column">
       <section aria-labelledby="sorting">
         <h2 class="section-title" id="sorting">Sorting arrays</h2>
         <div class="cards">
@@ -211,6 +224,7 @@
             <p>*Stops after a swap-free pass. †Partition is in-place; recursive stack is O(log n) for balanced partitions, O(n) worst case. Average assumes a suitable input distribution. ‡The integer-only version below does not preserve associated records; stable counting of records needs O(n+k) space.</p>
             <p><strong>Stable:</strong> equal keys retain their original order. Linked-list merge sort can relink nodes in O(n log n) time with O(log n) recursive stack.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Bubble &amp; selection</h3>
             <p class="meta">Worst O(n²) time · O(1) space</p>
@@ -237,6 +251,7 @@
     }
 }</code></pre>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card keep-together">
             <h3>Insertion &amp; counting</h3>
             <p class="meta">Insertion O(n²) worst, O(1) space · counting O(n+k) time, O(k) space</p>
@@ -262,6 +277,8 @@
           </article>
         </div>
       </section>
+      </div>
+      <div class="print-column">
       <section aria-labelledby="sorting">
         <div class="cards">
           <article class="card">
@@ -289,6 +306,7 @@
 }</code></pre>
             <p>Ranges are half-open <code>[lo, hi)</code>; taking the left item on ties preserves stability.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Quick sort</h3>
             <p class="meta">Average O(n log n), worst O(n²) · stack O(log n)–O(n)</p>
@@ -311,6 +329,7 @@
         </div>
       </section>
 
+      <span class="print-ornament" aria-hidden="true"><span></span></span>
       <section aria-labelledby="collections">
         <h2 class="section-title" id="collections">Stacks, queues &amp; heaps</h2>
         <div class="cards">
@@ -340,6 +359,12 @@
 }</code></pre>
             <p><code>peek</code> / <code>poll</code> return null when empty; <code>pop</code> throws. ArrayDeque does not allow null. Resizing can cost O(n).</p>
           </article>
+        </div>
+      </section>
+      </div>
+      <div class="print-column">
+      <section aria-labelledby="collections">
+        <div class="cards">
           <article class="card queue-card">
             <h3>Circular array queue</h3>
             <p class="meta">O(1) per operation · O(capacity) storage</p>
@@ -378,6 +403,7 @@
     }
 }</code></pre>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Priority queue &amp; binary heap</h3>
             <p class="meta">Offer / poll O(log n) · peek O(1) · O(n) storage</p>
@@ -406,7 +432,9 @@
       </section>
 
       </div>
+      </div>
       <div class="print-page">
+      <div class="print-column">
       <section aria-labelledby="lists">
         <h2 class="section-title" id="lists">Linked lists &amp; pointers</h2>
         <div class="cards">
@@ -445,6 +473,7 @@
 }</code></pre>
             <p>Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card keep-together">
             <h3>Reverse &amp; merge sorted lists</h3>
             <p class="meta">Reverse O(n) · merge O(m+n) · O(1) auxiliary space</p>
@@ -477,6 +506,12 @@
 }</code></pre>
             <p>Merge relinks two disjoint, acyclic lists; their original links change.</p>
           </article>
+        </div>
+      </section>
+      </div>
+      <div class="print-column">
+      <section aria-labelledby="lists">
+        <div class="cards">
           <article class="card keep-together">
             <h3>Slow / fast pointers</h3>
             <p class="meta">O(n) time · O(1) auxiliary space</p>
@@ -509,6 +544,7 @@
         </div>
       </section>
 
+      <span class="print-ornament" aria-hidden="true"><span></span></span>
       <section aria-labelledby="trees">
         <h2 class="section-title" id="trees">Binary trees &amp; binary search trees</h2>
         <div class="cards">
@@ -537,6 +573,7 @@
               </tbody>
             </table>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Depth-first: preorder</h3>
             <p class="meta">O(n) time · O(h+1) stack · output O(n)</p>
@@ -550,6 +587,8 @@
           </article>
         </div>
       </section>
+      </div>
+      <div class="print-column">
       <section aria-labelledby="trees">
         <div class="cards">
           <article class="card">
@@ -571,6 +610,7 @@
 }</code></pre>
             <p>Call with an empty <code>new ArrayList&lt;&gt;()</code>. Height h counts edges; the stack can be O(n) for a chain.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Breadth-first / level order</h3>
             <p class="meta">O(n) time · O(n) queue worst case · output O(n)</p>
@@ -598,6 +638,7 @@
 }</code></pre>
             <p>Capture the queue size before each level; never enqueue null into ArrayDeque.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>Height, count &amp; search any tree</h3>
             <p class="meta">O(n) time · O(h+1) stack</p>
@@ -620,6 +661,12 @@
 }</code></pre>
             <p>Height counts edges: empty = −1, leaf = 0. Depth is edges from the root.</p>
           </article>
+        </div>
+      </section>
+      </div>
+      <div class="print-column">
+      <section aria-labelledby="trees">
+        <div class="cards">
           <article class="card keep-together">
             <h3>BST search &amp; insert</h3>
             <p class="meta">O(h+1) time · O(1) search space · O(h+1) insert stack</p>
@@ -645,6 +692,7 @@
 }</code></pre>
             <p>Left subtree keys &lt; node &lt; right subtree keys; duplicates are ignored. Assign <code>root = bstInsert(root, value)</code>.</p>
           </article>
+          <span class="print-ornament" aria-hidden="true"><span></span></span>
           <article class="card">
             <h3>BST deletion</h3>
             <p class="meta">O(h+1) time · O(h+1) stack</p>
@@ -674,6 +722,7 @@
           </article>
         </div>
       </section>
+      </div>
       </div>
     </main>
   </div>
