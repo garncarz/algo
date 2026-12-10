@@ -95,14 +95,13 @@
       .print-page:last-child { break-after: auto; }
       .print-title { display: block; margin: 0 0 3mm; padding: 5px; border: 1pt solid var(--green); background: var(--green); color: #fff; font: 700 11pt/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; text-align: center; break-inside: avoid; break-after: avoid; }
       .section-title { column-span: none; margin: 5px 0 3px; font-size: 9pt; break-after: avoid; }
-      .card { display: block; width: auto; margin: 0 1px 1mm 0; padding: 3px; border-left-width: 3px; break-inside: avoid; box-decoration-break: clone; }
+      .card { display: block; width: auto; margin: 0 1px .6mm 0; padding: 2px; border-left-width: 3px; break-inside: avoid; box-decoration-break: clone; }
       .keep-together { break-inside: avoid; }
       .card h3 { font-size: 7pt; break-after: avoid; }
-      .card p, .card li { font-size: 6pt; line-height: 1.15; break-inside: avoid; }
+      .card p, .card li { font-size: 5.4pt; line-height: 1.15; break-inside: avoid; }
       .meta { break-after: avoid; }
       pre { overflow: visible; font-size: 5.8pt; line-height: 1.1; padding: 3px; break-inside: avoid; }
-      .print-page:first-of-type pre { font-size: 5.7pt; }
-      .print-page:last-child pre { font-size: 5.7pt; }
+      .print-page pre { font-size: 5.2pt; }
       pre + p { break-before: avoid; }
       pre.long-code { break-inside: auto; box-decoration-break: clone; }
       .code-part { display: block; break-inside: avoid; }
@@ -112,14 +111,9 @@
       table { font-size: 5.5pt; break-inside: avoid; }
       th, td { padding: 2px; }
       .diagram { break-inside: avoid; margin: 0; }
-      .diagram svg { max-width: 34mm; }
-      .print-page:last-child .diagram svg { max-width: 44mm; }
+      .diagram svg { max-width: 28mm; }
+      .print-page:last-child .diagram svg { max-width: 36mm; }
       .diagram figcaption { font-size: 6.5pt; }
-      html[lang="cs"] .print-page:first-of-type .card p,
-      html[lang="cs"] .print-page:first-of-type .card li { font-size: 5.4pt; }
-      html[lang="cs"] .print-page:first-of-type pre { font-size: 5.2pt; }
-      html[lang="cs"] .print-page:first-of-type .card { padding: 2px; margin-bottom: .6mm; }
-      html[lang="cs"] .print-page:first-of-type .diagram svg { max-width: 28mm; }
     }
   </style>
 </head>
@@ -336,7 +330,7 @@
                 <text x="43" y="24">Stack</text><rect x="91" y="7" width="48" height="25"/><rect x="139" y="7" width="48" height="25"/><rect x="187" y="7" width="48" height="25"/>
                 <text x="115" y="24">A</text><text x="163" y="24">B</text><text x="211" y="24">C</text><line x1="287" y1="19" x2="240" y2="19" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text class="label" x="331" y="23">push / pop</text>
                 <text x="43" y="73">Queue</text><rect x="91" y="56" width="48" height="25"/><rect x="139" y="56" width="48" height="25"/><rect x="187" y="56" width="48" height="25"/>
-                <text x="115" y="73">A</text><text x="163" y="73">B</text><text x="211" y="73">C</text><line x1="90" y1="69" x2="67" y2="69" marker-end="url(#arrow)"/><line x1="287" y1="69" x2="240" y2="69" marker-end="url(#arrow)"/><text class="label" x="330" y="73">add rear</text>
+                <text x="115" y="73">A</text><text x="163" y="73">B</text><text x="211" y="73">C</text><line x1="90" y1="69" x2="67" y2="69" marker-end="url(#arrow)"/><line x1="287" y1="69" x2="240" y2="69" marker-end="url(#arrow)"/><text class="label" x="330" y="73">offer / poll</text>
               </svg>
               <figcaption>Stack: LIFO (C first). Queue: FIFO (A first).</figcaption>
             </figure>
@@ -352,6 +346,17 @@
     <span class="type">Integer</span> <span class="var">removed</span> = <span class="var">queue</span>.poll();
 }</code></pre>
             <p><code>peek</code> / <code>poll</code> return null when empty; <code>pop</code> throws. ArrayDeque does not allow null. Resizing can cost O(n).</p>
+          </article>
+          <article class="card">
+            <h3>Fixed-array stack</h3>
+            <p class="meta">Push / pop O(1) · O(capacity) storage</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">IntStack</span> {
+    <span class="type">int</span>[] <span class="var">data</span>; <span class="type">int</span> <span class="var">top</span> = <span class="number">0</span>;
+    <span class="type">IntStack</span>(<span class="type">int</span> <span class="var">capacity</span>) { <span class="var">data</span> = <span class="keyword">new</span> <span class="type">int</span>[<span class="var">capacity</span>]; }
+    <span class="keyword">void</span> <span class="function">push</span>(<span class="type">int</span> <span class="var">v</span>) { <span class="var">data</span>[<span class="var">top</span>] = <span class="var">v</span>; <span class="var">top</span>++; }
+    <span class="type">int</span> <span class="function">pop</span>() { <span class="type">int</span> <span class="var">v</span> = <span class="var">data</span>[<span class="var">top</span> - <span class="number">1</span>]; <span class="var">top</span>--; <span class="keyword">return</span> <span class="var">v</span>; }
+}</code></pre>
+            <p>Full push or empty pop throws an index exception; the stack stays unchanged.</p>
           </article>
           <article class="card queue-card">
             <h3>Circular array queue</h3>
@@ -456,6 +461,13 @@
     <span class="keyword">return</span> <span class="var">head</span>;
 }</code></pre>
             <p>Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.</p>
+            <pre><code><span class="keyword">static</span> <span class="keyword">class</span> <span class="type">DNode</span> { <span class="type">int</span> <span class="var">value</span>; <span class="type">DNode</span> <span class="var">prev</span>, <span class="var">next</span>; }
+<span class="keyword">static</span> <span class="keyword">void</span> <span class="function">insertAfter</span>(<span class="type">DNode</span> <span class="var">p</span>, <span class="type">DNode</span> <span class="var">n</span>) {
+    <span class="var">n</span>.<span class="var">prev</span> = <span class="var">p</span>; <span class="var">n</span>.<span class="var">next</span> = <span class="var">p</span>.<span class="var">next</span>;
+    <span class="keyword">if</span> (<span class="var">p</span>.<span class="var">next</span> != <span class="keyword">null</span>) <span class="var">p</span>.<span class="var">next</span>.<span class="var">prev</span> = <span class="var">n</span>;
+    <span class="var">p</span>.<span class="var">next</span> = <span class="var">n</span>;
+}</code></pre>
+            <p>Insert detached <code>n</code> after non-null <code>p</code>; update the tail if <code>p</code> was last. For a nonempty circular list, <code>tail.next = head</code>; start at <code>head</code> and use <code>do { ... } while ((curr = curr.next) != head)</code>.</p>
           </article>
           <article class="card keep-together">
             <h3>Reverse &amp; merge sorted lists</h3>
@@ -759,9 +771,11 @@
       "Stack": "Zásobník",
       "Queue": "Fronta",
       "push / pop": "push / pop",
-      "add rear": "vložit na konec",
       "Stack: LIFO (C first). Queue: FIFO (A first).": "Zásobník: LIFO (nejdříve C). Fronta: FIFO (nejdříve A).",
       "peek / poll return null when empty; pop throws. ArrayDeque does not allow null. Resizing can cost O(n).": "<code>peek</code> / <code>poll</code> vrací při prázdné kolekci null; <code>pop</code> vyvolá výjimku. ArrayDeque nepovoluje null. Změna velikosti může stát O(n).",
+      "Fixed-array stack": "Zásobník s pevným polem",
+      "Push / pop O(1) · O(capacity) storage": "Push / pop O(1) · paměť O(capacity)",
+      "Full push or empty pop throws an index exception; the stack stays unchanged.": "Vložení do plného nebo odebrání z prázdného zásobníku vyvolá indexovou výjimku; zásobník zůstane beze změny.",
       "Circular array queue": "Cyklická fronta v poli",
       "O(1) per operation · O(capacity) storage": "O(1) na operaci · paměť O(capacity)",
       "front": "začátek",
@@ -776,6 +790,7 @@
       "Head insertion O(1) · search O(n) · O(1) auxiliary space": "Vložení na začátek O(1) · hledání O(n) · pomocná paměť O(1)",
       "Singly linked (next); doubly linked (next and prev).": "Jednosměrný (next); obousměrný (next a prev).",
       "Assign the returned head. Inserting or deleting after a known predecessor is O(1); finding it is O(n). Update both links in a doubly linked list.": "Přiřaďte vrácenou hlavu seznamu. Vložení či odstranění za známým předchůdcem je O(1); jeho nalezení je O(n). V obousměrném seznamu aktualizujte oba odkazy.",
+      "Insert detached n after non-null p; update the tail if p was last. For a nonempty circular list, tail.next = head; start at head and use do { ... } while ((curr = curr.next) != head).": "Vložte nepřipojený uzel <code>n</code> za nenulový <code>p</code>; pokud byl <code>p</code> poslední, aktualizujte konec. V neprázdném cyklickém seznamu platí <code>tail.next = head</code>; začněte v <code>head</code> a použijte <code>do { ... } while ((curr = curr.next) != head)</code>.",
       "Reverse & merge sorted lists": "Obrácení a sloučení seřazených seznamů",
       "Reverse O(n) · merge O(m+n) · O(1) auxiliary space": "Obrácení O(n) · sloučení O(m+n) · pomocná paměť O(1)",
       "Merge relinks two disjoint, acyclic lists; their original links change.": "Sloučení přepojí dva disjunktní acyklické seznamy; jejich původní odkazy se změní.",
@@ -789,7 +804,7 @@
       "Tree node & traversal orders": "Uzel stromu a pořadí průchodů",
       "Root 4; leaves 1, 3, 6. Height = 2 edges.": "Kořen 4; listy 1, 3, 6. Výška = 2 hrany.",
       "Order": "Pořadí",
-      "Visit rule": "Pořadí návštěvy",
+      "Visit rule": "Pravidlo návštěvy",
       "Result": "Výsledek",
       "Preorder": "Preorder",
       "Inorder": "Inorder",
